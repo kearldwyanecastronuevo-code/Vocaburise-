@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VOCABURISE GAME</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  margin:0; padding:0;
+  background: linear-gradient(135deg,#0d1117,#1a1a1a);
+  color:#fff;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  min-height:100vh;
+}
+h1 { color:#00bfff; text-shadow:1px 1px 3px #000; margin:20px; }
+.grid { display:grid; grid-template-columns:repeat(2,200px); gap:10px; justify-content:center; }
+.grid img { width:200px; height:200px; object-fit:cover; border-radius:10px; box-shadow:0 4px 8px rgba(255,255,255,0.2); }
+.answer { display:flex; justify-content:center; gap:10px; margin:20px 0; }
+.answer-slot { width:50px; height:50px; border-bottom:3px solid #fff; font-size:28px; display:flex; justify-content:center; align-items:center; color:#ff5555; cursor:pointer; }
+.keyboard { display:grid; gap:10px; justify-content:center; margin-top:20px; grid-template-columns:repeat(auto-fit,minmax(40px,1fr)); }
+.key { font-size:20px; font-weight:bold; padding:10px; cursor:pointer; border:none; border-radius:8px; color:white; background:repeating-linear-gradient(-45deg,#ff5555,#aa0000 10px,#ff2222 20px); box-shadow:0 3px 6px rgba(0,0,0,0.3); transition:transform 0.2s; }
+.key:hover:not(.locked){ transform:scale(1.1); }
+.key.locked{ background:gray; cursor:default; }
+.powerups { display:flex; gap:10px; margin:20px; }
+.power { padding:10px 15px; border-radius:8px; background:#00bfff; color:#000; font-weight:bold; cursor:pointer; box-shadow:0 2px 4px rgba(0,0,0,0.5); }
+.scoreboard { margin:10px; font-size:18px; }
+</style>
+</head>
+<body>
+
+<h1>VOCABURISE GAME</h1>
+<div class="scoreboard">Score: <span id="score">0</span></div>
+<div class="powerups">
+  <div class="power" id="revealLetter">Reveal Letter</div>
+  <div class="power" id="extraLife">Extra Life</div>
+</div>
+<div class="grid" id="imageGrid"></div>
+<div class="answer" id="answer"></div>
+<div class="keyboard" id="keyboard"></div>
+
+<script>
+// --- PUZZLES (use the URLs you already provided) ---
+const puzzles = [
+  { word:"ABIDE", images:["https://share.google/images/o5bYsuyOAcUeT1bgV","https://share.google/images/wIpBZOanhLpGI8Ybj","https://share.google/images/dsZe90W4NofsVN8G6","https://share.google/images/V3fk98FrCfiqJHnrL"] },
+  { word:"EDIBLE", images:["https://hips.hearstapps.com/hmg-prod/images/edible-flowers-1591216919.jpg","https://static.toiimg.com/thumb/msid-107889124,width-1280,height-720,resizemode-4/107889124.jpg","https://cdn.britannica.com/17/196817-159-9E487F15","https://hips.hearstapps.com/hmg-prod/images/edible-flowers-1591216919.jpg"] },
+  { word:"WEB", images:["https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT5kWp9IzQwHDbRhuSfKX9lxZ45IyQVUyjsdA&s","https://disenowebakus.net/en/images/articles/difference-between-internet-and-web-www-services.jpg","https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRWblDQYt8zOuMMa8_DDiFi5qGOMS-PVlDv-g&s","https://static.vecteezy.com/system/resources/previews/003/731/316/non_2x/web-icon-line-on-white-background-image-for-web-presentation-logo-icon-symbol-free-vector.jpg"] }
+];
+
+let currentPuzzle = 0;
+let currentAnswer = [];
+let score = 0;
+let extraLifeActive = false;
+
+// DOM Elements
+const imageGrid = document.getElementById('imageGrid');
+const answerDiv = document.getElementById('answer');
+const keyboardDiv = document.getElementById('keyboard');
+const scoreEl = document.getElementById('score');
+const revealLetterBtn = document.getElementById('revealLetter');
+const extraLifeBtn = document.getElementById('extraLife');
+
+// --- Game Functions ---
+function shuffle(arr){ return arr.sort(()=>Math.random()-0.5); }
+
+function loadPuzzle(index){
+  imageGrid.innerHTML=""; answerDiv.innerHTML=""; keyboardDiv.innerHTML="";
+  const puzzle = puzzles[index];
+  currentAnswer = Array(puzzle.word.length).fill('');
+  puzzle.images.forEach(src=>{
+    const img=document.createElement('img'); img.src=src; imageGrid.appendChild(img);
+  });
+  puzzle.word.split('').forEach((l,i)=>{
+    const slot=document.createElement('div'); slot.className='answer-slot'; slot.dataset.index=i; answerDiv.appendChild(slot);
+  });
+  const letters=shuffle(puzzle.word.split('').concat('ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')));
+  letters.forEach(letter=>{
+    const key=document.createElement('button'); key.className='key'; key.textContent=letter;
+    key.addEventListener('click',()=>pressKey(letter,key));
+    keyboardDiv.appendChild(key);
+  });
+}
+
+function pressKey(letter,key){
+  const emptyIndex=currentAnswer.findIndex(l=>'');
+  if(emptyIndex===-1) return;
+  currentAnswer[emptyIndex]=letter;
+  answerDiv.children[emptyIndex].textContent=letter;
+  key.disabled=true; key.classList.add('locked');
+  checkAnswer();
+}
+
+function checkAnswer(){
+  const word=puzzles[currentPuzzle].word;
+  if(currentAnswer.join('')===word){
+    score+=10;
+    scoreEl.textContent=score;
+    alert('Correct! 🎉');
+    currentPuzzle=(currentPuzzle+1)%puzzles.length;
+    loadPuzzle(currentPuzzle);
+  }
+}
+
+function revealLetter(){
+  const puzzle=puzzles[currentPuzzle];
+  const emptyIndices=currentAnswer.map((v,i)=>v===''?i:-1).filter(i=>i!==-1);
+  if(emptyIndices.length===0) return;
+  const randIndex=emptyIndices[Math.floor(Math.random()*emptyIndices.length)];
+  const letter=puzzle.word[randIndex];
+  currentAnswer[randIndex]=letter;
+  answerDiv.children[randIndex].textContent=letter;
+  // Lock the key if exists
+  Array.from(keyboardDiv.children).forEach(k=>{ if(k.textContent===letter && !k.classList.contains('locked')){ k.disabled=true; k.classList.add('locked'); } });
+  score-=5; scoreEl.textContent=score;
+}
+
+function activateExtraLife(){ extraLifeActive=true; alert('Extra Life Activated! You can make one mistake.'); }
+
+// --- Event Listeners ---
+revealLetterBtn.addEventListener('click',revealLetter);
+extraLifeBtn.addEventListener('click',activateExtraLife);
+
+// --- Initialize ---
+loadPuzzle(currentPuzzle);
+</script>
+</body>
+</html>
