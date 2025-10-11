@@ -1,129 +1,3212 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>VOCABURISE GAME</title>
-<style>
-body {
-  font-family: Arial, sans-serif;
-  margin:0; padding:0;
-  background: linear-gradient(135deg,#0d1117,#1a1a1a);
-  color:#fff;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  min-height:100vh;
-}
-h1 { color:#00bfff; text-shadow:1px 1px 3px #000; margin:20px; }
-.grid { display:grid; grid-template-columns:repeat(2,200px); gap:10px; justify-content:center; }
-.grid img { width:200px; height:200px; object-fit:cover; border-radius:10px; box-shadow:0 4px 8px rgba(255,255,255,0.2); }
-.answer { display:flex; justify-content:center; gap:10px; margin:20px 0; }
-.answer-slot { width:50px; height:50px; border-bottom:3px solid #fff; font-size:28px; display:flex; justify-content:center; align-items:center; color:#ff5555; cursor:pointer; }
-.keyboard { display:grid; gap:10px; justify-content:center; margin-top:20px; grid-template-columns:repeat(auto-fit,minmax(40px,1fr)); }
-.key { font-size:20px; font-weight:bold; padding:10px; cursor:pointer; border:none; border-radius:8px; color:white; background:repeating-linear-gradient(-45deg,#ff5555,#aa0000 10px,#ff2222 20px); box-shadow:0 3px 6px rgba(0,0,0,0.3); transition:transform 0.2s; }
-.key:hover:not(.locked){ transform:scale(1.1); }
-.key.locked{ background:gray; cursor:default; }
-.powerups { display:flex; gap:10px; margin:20px; }
-.power { padding:10px 15px; border-radius:8px; background:#00bfff; color:#000; font-weight:bold; cursor:pointer; box-shadow:0 2px 4px rgba(0,0,0,0.5); }
-.scoreboard { margin:10px; font-size:18px; }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VOCABURISE - CCS Professional Vocabulary</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      text-align: center;
+      color: #fff;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0d1117, #1a1a1a, #0d1117);
+      position: relative;
+      overflow-x: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      animation: backgroundShift 20s ease-in-out infinite;
+    }
+
+    @keyframes backgroundShift {
+      0%, 100% { background: linear-gradient(135deg, #0d1117, #1a1a1a, #0d1117); }
+      50% { background: linear-gradient(135deg, #1a1a1a, #0d1117, #1a1a1a); }
+    }
+
+    .bg-side {
+      position: fixed;
+      top: 0;
+      width: 120px;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .bg-left { left: 0; }
+    .bg-right { right: 0; }
+
+    .bg-side img {
+      position: absolute;
+      width: 35px;
+      opacity: 0.1;
+      transform-origin: center;
+      filter: brightness(0) invert(1);
+      animation: float 6s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(5deg); }
+    }
+
+    .content-wrapper {
+      width: 100%;
+      max-width: 1000px;
+      z-index: 1;
+      padding: 15px;
+      position: relative;
+    }
+
+    .start-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 80vh;
+      animation: fadeIn 1s ease-in;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .start-screen h1 {
+      color: #00bfff;
+      text-shadow: 2px 2px 15px rgba(0, 191, 255, 0.8);
+      margin: 20px 0;
+      font-size: 3.5em;
+      letter-spacing: 5px;
+      font-weight: bold;
+      animation: titlePulse 3s ease-in-out infinite;
+    }
+
+    @keyframes titlePulse {
+      0%, 100% { 
+        text-shadow: 2px 2px 15px rgba(0, 191, 255, 0.8);
+        transform: scale(1);
+      }
+      50% { 
+        text-shadow: 2px 2px 25px rgba(255, 191, 255, 1);
+        transform: scale(1.02);
+      }
+    }
+
+    .start-screen .subtitle {
+      color: #ffcc00;
+      font-size: 1.3em;
+      margin-bottom: 20px;
+      font-style: italic;
+    }
+
+    .instructions {
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(10px);
+      border: 2px solid rgba(0,191,255,0.3);
+      border-radius: 15px;
+      padding: 20px 30px;
+      margin: 20px auto 30px;
+      max-width: 700px;
+      text-align: left;
+    }
+
+    .instructions h3 {
+      color: #00bfff;
+      font-size: 1.4em;
+      margin-bottom: 15px;
+      text-align: center;
+    }
+
+    .instructions ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    .instructions li {
+      color: #fff;
+      font-size: 1em;
+      margin: 10px 0;
+      padding-left: 30px;
+      position: relative;
+      line-height: 1.6;
+    }
+
+    .instructions li:before {
+      content: '✓';
+      position: absolute;
+      left: 0;
+      color: #00ff88;
+      font-weight: bold;
+      font-size: 1.2em;
+    }
+
+    .difficulty-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 25px;
+      margin: 30px 0;
+      width: 100%;
+      max-width: 900px;
+    }
+
+    .difficulty-card {
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(15px);
+      border: 3px solid rgba(255,255,255,0.2);
+      border-radius: 20px;
+      padding: 35px 25px;
+      cursor: pointer;
+      transition: all 0.4s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .difficulty-card:before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(45deg, transparent, rgba(255,255,255,0.05), transparent);
+      transform: rotate(45deg);
+      transition: all 0.6s ease;
+    }
+
+    .difficulty-card:hover:before {
+      animation: shine 1s ease-in-out;
+    }
+
+    .difficulty-card:hover {
+      transform: translateY(-10px) scale(1.05);
+      box-shadow: 0 15px 40px rgba(0,0,0,0.5);
+    }
+
+    .difficulty-card.easy {
+      border-color: #00ff88;
+      background: linear-gradient(135deg, rgba(0,255,136,0.15), rgba(0,204,102,0.1));
+    }
+
+    .difficulty-card.easy:hover {
+      border-color: #00ff88;
+      box-shadow: 0 15px 40px rgba(0,255,136,0.4);
+    }
+
+    .difficulty-card.medium {
+      border-color: #ffaa00;
+      background: linear-gradient(135deg, rgba(255,170,0,0.15), rgba(204,136,0,0.1));
+    }
+
+    .difficulty-card.medium:hover {
+      border-color: #ffaa00;
+      box-shadow: 0 15px 40px rgba(255,170,0,0.4);
+    }
+
+    .difficulty-card.hard {
+      border-color: #ff5555;
+      background: linear-gradient(135deg, rgba(255,85,85,0.15), rgba(204,68,68,0.1));
+    }
+
+    .difficulty-card.hard:hover {
+      border-color: #ff5555;
+      box-shadow: 0 15px 40px rgba(255,85,85,0.4);
+    }
+
+    .difficulty-card .icon {
+      font-size: 4em;
+      margin-bottom: 15px;
+    }
+
+    .difficulty-card .title {
+      font-size: 2em;
+      font-weight: bold;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    .difficulty-card.easy .title { color: #00ff88; }
+    .difficulty-card.medium .title { color: #ffaa00; }
+    .difficulty-card.hard .title { color: #ff5555; }
+
+    .difficulty-card .description {
+      font-size: 1.1em;
+      color: #ccc;
+      margin-bottom: 15px;
+      line-height: 1.5;
+    }
+
+    .difficulty-card .word-count {
+      font-size: 1.3em;
+      font-weight: bold;
+      color: #ffd700;
+      margin-top: 10px;
+    }
+
+    .game-screen {
+      display: none;
+    }
+
+    h1 {
+      color: #00bfff;
+      text-shadow: 2px 2px 8px rgba(0, 191, 255, 0.5);
+      margin: 15px 0;
+      font-size: 2.8em;
+      letter-spacing: 3px;
+      font-weight: bold;
+      animation: titleGlow 3s ease-in-out infinite;
+    }
+
+    @keyframes titleGlow {
+      0%, 100% { text-shadow: 2px 2px 8px rgba(0, 191, 255, 0.5); }
+      50% { text-shadow: 2px 2px 15px rgba(255, 191, 255, 0.8); }
+    }
+
+    .game-info {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin: 20px 0;
+    }
+
+    .info-card {
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 15px;
+      padding: 15px;
+      transition: all 0.3s ease;
+    }
+
+    .info-card:hover {
+      background: rgba(255,255,255,0.15);
+      transform: translateY(-2px);
+    }
+
+    .score-info {
+      color: #ffd700;
+      font-size: 1.3em;
+      font-weight: bold;
+      text-shadow: 1px 1px 4px rgba(255, 215, 0, 0.5);
+    }
+
+    .level-info {
+      color: #00ff88;
+      font-size: 1.2em;
+      font-weight: bold;
+    }
+
+    .difficulty-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 8px;
+      font-size: 0.85em;
+      font-weight: bold;
+      margin-left: 8px;
+    }
+
+    .difficulty-easy {
+      background: linear-gradient(145deg, #00ff88, #00cc66);
+      color: #000;
+    }
+
+    .difficulty-medium {
+      background: linear-gradient(145deg, #ffaa00, #cc8800);
+      color: #000;
+    }
+
+    .difficulty-hard {
+      background: linear-gradient(145deg, #ff5555, #cc4444);
+      color: #fff;
+    }
+
+    .timer {
+      color: #ff6b6b;
+      font-size: 1.4em;
+      font-weight: bold;
+      padding: 12px 20px;
+      background: rgba(255,107,107,0.2);
+      border-radius: 12px;
+      border: 2px solid #ff6b6b;
+      transition: all 0.3s ease;
+    }
+
+    .timer.warning {
+      animation: pulse-red 1s infinite;
+      color: #ff3333;
+      border-color: #ff3333;
+      background: rgba(255,51,51,0.3);
+    }
+
+    @keyframes pulse-red {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+
+    .progress-container {
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 15px;
+      padding: 20px;
+      margin: 20px 0;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+
+    .progress-title {
+      color: #00bfff;
+      font-size: 1.2em;
+      font-weight: bold;
+    }
+
+    .progress-stats {
+      color: #ffcc00;
+      font-size: 1.1em;
+      font-weight: bold;
+    }
+
+    .progress-bar-container {
+      width: 100%;
+      height: 30px;
+      background: rgba(0,0,0,0.3);
+      border-radius: 15px;
+      overflow: hidden;
+      position: relative;
+      border: 2px solid rgba(255,255,255,0.2);
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #00ff88, #00bfff, #ffaa00);
+      border-radius: 13px;
+      transition: width 0.5s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill:before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+      animation: progress-shine 2s infinite;
+    }
+
+    @keyframes progress-shine {
+      0% { left: -100%; }
+      100% { left: 200%; }
+    }
+
+    .progress-trophies {
+      display: flex;
+      justify-content: space-around;
+      margin-top: 15px;
+      gap: 10px;
+    }
+
+    .trophy-item {
+      text-align: center;
+      flex: 1;
+    }
+
+    .trophy-icon {
+      font-size: 2.5em;
+      filter: grayscale(100%) opacity(0.3);
+      transition: all 0.5s ease;
+    }
+
+    .trophy-icon.earned {
+      filter: grayscale(0%) opacity(1);
+      animation: trophy-bounce 0.6s ease;
+    }
+
+    @keyframes trophy-bounce {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.3) rotate(10deg); }
+    }
+
+    .trophy-label {
+      font-size: 0.9em;
+      color: #999;
+      margin-top: 5px;
+    }
+
+    .trophy-label.earned {
+      color: #ffd700;
+      font-weight: bold;
+    }
+
+    .trophy-popup {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: linear-gradient(145deg, #ffd700, #ffaa00);
+      color: #000;
+      padding: 30px 40px;
+      border-radius: 20px;
+      font-size: 1.8em;
+      font-weight: bold;
+      z-index: 1001;
+      text-align: center;
+      animation: trophyPopupAnimation 3s ease-in-out forwards;
+      box-shadow: 0 15px 50px rgba(255,215,0,0.6);
+      border: 3px solid #fff;
+    }
+
+    .trophy-popup-icon {
+      font-size: 3em;
+      display: block;
+      margin-bottom: 10px;
+      animation: trophy-spin 1s ease-in-out;
+    }
+
+    @keyframes trophy-spin {
+      0% { transform: rotateY(0deg) scale(0); }
+      50% { transform: rotateY(360deg) scale(1.2); }
+      100% { transform: rotateY(720deg) scale(1); }
+    }
+
+    @keyframes trophyPopupAnimation {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.5);
+      }
+      10% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1.1);
+      }
+      15% {
+        transform: translate(-50%, -50%) scale(1);
+      }
+      85% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.8);
+      }
+    }
+
+    .hint-section {
+      background: rgba(255,255,255,0.08);
+      backdrop-filter: blur(8px);
+      padding: 12px 25px;
+      border-radius: 12px;
+      margin: 20px 0;
+      font-style: italic;
+      color: #ffcc00;
+      border: 1px solid rgba(255,204,0,0.3);
+      min-height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 220px);
+      gap: 15px;
+      justify-content: center;
+      margin: 25px 0;
+    }
+
+    .image-container {
+      position: relative;
+      width: 220px;
+      height: 220px;
+      border-radius: 15px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #333, #555, #333);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 4.5em;
+      transition: all 0.4s ease;
+      cursor: pointer;
+      border: 2px solid rgba(255,255,255,0.1);
+      box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+    }
+
+    .image-container:hover {
+      transform: scale(1.08) rotateY(5deg);
+      box-shadow: 0 12px 35px rgba(0,191,255,0.3);
+      border-color: rgba(0,191,255,0.5);
+    }
+
+    .image-label {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.9), rgba(0,0,0,0.7));
+      color: white;
+      padding: 10px;
+      font-size: 13px;
+      font-weight: bold;
+      letter-spacing: 0.5px;
+    }
+
+    .answer {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin: 30px 0;
+      flex-wrap: wrap;
+    }
+
+    .answer-slot {
+      width: 55px;
+      height: 55px;
+      border-bottom: 4px solid #fff;
+      font-size: 32px;
+      text-align: center;
+      font-weight: bold;
+      color: #ff5555;
+      background: rgba(255,255,255,0.05);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border-radius: 8px 8px 0 0;
+      position: relative;
+      backdrop-filter: blur(5px);
+    }
+
+    .answer-slot:hover {
+      background: rgba(255,255,255,0.15);
+      transform: translateY(-3px);
+      box-shadow: 0 5px 15px rgba(255,255,255,0.2);
+    }
+
+    .answer-slot.filled {
+      color: #00ff88;
+      border-color: #00ff88;
+      background: rgba(0,255,136,0.1);
+      transform: scale(1.05);
+    }
+
+    .answer-slot.hinted {
+      color: #ffd700;
+      border-color: #ffd700;
+      background: rgba(255,215,0,0.15);
+      animation: hint-glow 2s ease-in-out infinite;
+    }
+
+    @keyframes hint-glow {
+      0%, 100% { box-shadow: 0 0 5px rgba(255,215,0,0.5); }
+      50% { box-shadow: 0 0 20px rgba(255,215,0,0.8); }
+    }
+
+    .keyboard {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin: 25px auto;
+      max-width: 600px;
+    }
+
+    .key {
+      font-size: 22px;
+      font-weight: bold;
+      padding: 15px 20px;
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      color: white;
+      background: linear-gradient(145deg, #ff5555, #cc4444);
+      box-shadow: 0 4px 15px rgba(255,85,85,0.3);
+      transition: all 0.2s ease;
+      min-width: 50px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .key:before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+      transform: rotate(45deg);
+      transition: all 0.3s ease;
+    }
+
+    .key:hover:not(.used):not(:disabled):before {
+      animation: shine 0.6s ease-in-out;
+    }
+
+    @keyframes shine {
+      0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+      100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+    }
+
+    .key:hover:not(.used):not(:disabled) {
+      transform: scale(1.1) translateY(-2px);
+      box-shadow: 0 6px 20px rgba(255,85,85,0.4);
+    }
+
+    .key:active:not(.used):not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    .key.used {
+      background: linear-gradient(145deg, #666, #444);
+      cursor: not-allowed;
+      opacity: 0.4;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+    }
+
+    .controls {
+      margin: 25px 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .btn {
+      background: linear-gradient(145deg, #00bfff, #0088cc);
+      color: white;
+      border: none;
+      padding: 14px 28px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 5px 15px rgba(0,191,255,0.3);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn:before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      background: rgba(255,255,255,0.2);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      transition: all 0.3s ease;
+    }
+
+    .btn:hover:not(:disabled):before {
+      width: 100%;
+      height: 100%;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 25px rgba(0,191,255,0.4);
+    }
+
+    .btn:disabled {
+      background: linear-gradient(145deg, #666, #444);
+      cursor: not-allowed;
+      opacity: 0.5;
+      transform: none;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+    }
+
+    .letter-hint-btn {
+      background: linear-gradient(145deg, #ffaa00, #cc8800);
+      box-shadow: 0 5px 15px rgba(255,170,0,0.3);
+    }
+
+    .letter-hint-btn:hover:not(:disabled) {
+      box-shadow: 0 8px 25px rgba(255,170,0,0.4);
+    }
+
+    .hint-counter {
+      color: #ffcc00;
+      font-size: 0.85em;
+      margin-left: 8px;
+      font-weight: normal;
+    }
+
+    .success-message {
+      background: linear-gradient(145deg, #00ff88, #00cc66);
+      color: white;
+      padding: 20px 35px;
+      border-radius: 15px;
+      margin: 25px 0;
+      font-size: 1.3em;
+      font-weight: bold;
+      animation: success-pulse 2s ease-in-out infinite;
+      box-shadow: 0 10px 30px rgba(0,255,136,0.3);
+      border: 2px solid rgba(0,255,136,0.5);
+    }
+
+    @keyframes success-pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.02); }
+    }
+
+    .points-popup {
+      position: fixed;
+      top: 20%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: linear-gradient(145deg, #ffd700, #ffaa00);
+      color: #000;
+      padding: 15px 25px;
+      border-radius: 25px;
+      font-size: 1.5em;
+      font-weight: bold;
+      z-index: 1000;
+      animation: pointsAnimation 2s ease-in-out forwards;
+      box-shadow: 0 10px 30px rgba(255,215,0,0.5);
+    }
+
+    @keyframes pointsAnimation {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.5);
+      }
+      20% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1.2);
+      }
+      80% {
+        opacity: 1;
+        transform: translate(-50%, -80%) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -100%) scale(0.8);
+      }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px) rotate(-1deg); }
+      75% { transform: translateX(8px) rotate(1deg); }
+    }
+
+    .back-btn {
+      background: linear-gradient(145deg, #666, #444);
+      box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    }
+
+    .back-btn:hover {
+      background: linear-gradient(145deg, #777, #555);
+      box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+    }
+
+    @media (max-width: 768px) {
+      .content-wrapper { padding: 10px; }
+      .start-screen h1 { font-size: 2.5em; }
+      .difficulty-container { grid-template-columns: 1fr; }
+      h1 { font-size: 2.2em; }
+      .grid { grid-template-columns: repeat(2, 180px); gap: 12px; }
+      .image-container { width: 180px; height: 180px; font-size: 3.5em; }
+      .answer-slot { width: 45px; height: 45px; font-size: 26px; }
+      .game-info { grid-template-columns: 1fr; gap: 10px; }
+      .controls { gap: 8px; }
+      .btn { padding: 12px 20px; font-size: 14px; }
+      .keyboard { max-width: 100%; gap: 8px; }
+      .key { font-size: 18px; padding: 12px 16px; min-width: 40px; }
+    }
+
+    @media (max-width: 480px) {
+      .grid { grid-template-columns: repeat(2, 150px); }
+      .image-container { width: 150px; height: 150px; font-size: 3em; }
+    }
+  </style>
 </head>
 <body>
 
-<h1>VOCABURISE GAME</h1>
-<div class="scoreboard">Score: <span id="score">0</span></div>
-<div class="powerups">
-  <div class="power" id="revealLetter">Reveal Letter</div>
-  <div class="power" id="extraLife">Extra Life</div>
-</div>
-<div class="grid" id="imageGrid"></div>
-<div class="answer" id="answer"></div>
-<div class="keyboard" id="keyboard"></div>
+  <div class="bg-side bg-left" id="leftBg"></div>
+  <div class="bg-side bg-right" id="rightBg"></div>
 
-<script>
-// --- PUZZLES (use the URLs you already provided) ---
-const puzzles = [
-  { word:"ABIDE", images:["https://share.google/images/o5bYsuyOAcUeT1bgV","https://share.google/images/wIpBZOanhLpGI8Ybj","https://share.google/images/dsZe90W4NofsVN8G6","https://share.google/images/V3fk98FrCfiqJHnrL"] },
-  { word:"EDIBLE", images:["https://hips.hearstapps.com/hmg-prod/images/edible-flowers-1591216919.jpg","https://static.toiimg.com/thumb/msid-107889124,width-1280,height-720,resizemode-4/107889124.jpg","https://cdn.britannica.com/17/196817-159-9E487F15","https://hips.hearstapps.com/hmg-prod/images/edible-flowers-1591216919.jpg"] },
-  { word:"WEB", images:["https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT5kWp9IzQwHDbRhuSfKX9lxZ45IyQVUyjsdA&s","https://disenowebakus.net/en/images/articles/difference-between-internet-and-web-www-services.jpg","https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRWblDQYt8zOuMMa8_DDiFi5qGOMS-PVlDv-g&s","https://static.vecteezy.com/system/resources/previews/003/731/316/non_2x/web-icon-line-on-white-background-image-for-web-presentation-logo-icon-symbol-free-vector.jpg"] }
-];
+  <div class="content-wrapper">
+    <div class="start-screen" id="startScreen">
+      <h1>🎯 VOCABURISE 🎯</h1>
+      <p class="subtitle">Master Your CCS Professional Vocabulary</p>
+      
+      <div class="instructions">
+        <h3>📖 How to Play</h3>
+        <ul>
+          <li>Look at the 4 emoji clues and labels to guess the word</li>
+          <li>Tap letters from the keyboard to fill in your answer</li>
+          <li>Click answer slots to remove letters and try again</li>
+          <li>Use the 💡 Hint button to see the word definition</li>
+          <li>Use 🔤 Letter Hint (2 per puzzle) to reveal a correct letter</li>
+          <li>Complete puzzles before time runs out to earn trophies!</li>
+        </ul>
+      </div>
+      
+      <div class="difficulty-container">
+        <div class="difficulty-card easy" onclick="startGame('easy')">
+          <div class="icon">🌱</div>
+          <div class="title">Easy</div>
+          <div class="description">Perfect for beginners<br>4-5 letter words</div>
+          <div class="word-count">21 Words</div>
+        </div>
 
-let currentPuzzle = 0;
-let currentAnswer = [];
-let score = 0;
-let extraLifeActive = false;
+        <div class="difficulty-card medium" onclick="startGame('medium')">
+          <div class="icon">⚡</div>
+          <div class="title">Medium</div>
+          <div class="description">Challenge yourself<br>6-7 letter words</div>
+          <div class="word-count">33 Words</div>
+        </div>
 
-// DOM Elements
-const imageGrid = document.getElementById('imageGrid');
-const answerDiv = document.getElementById('answer');
-const keyboardDiv = document.getElementById('keyboard');
-const scoreEl = document.getElementById('score');
-const revealLetterBtn = document.getElementById('revealLetter');
-const extraLifeBtn = document.getElementById('extraLife');
+        <div class="difficulty-card hard" onclick="startGame('hard')">
+          <div class="icon">🔥</div>
+          <div class="title">Hard</div>
+          <div class="description">For vocabulary masters<br>8-9 letter words</div>
+          <div class="word-count">46 Words</div>
+        </div>
+      </div>
+    </div>
 
-// --- Game Functions ---
-function shuffle(arr){ return arr.sort(()=>Math.random()-0.5); }
+    <div class="game-screen" id="gameScreen">
+      <h1>VOCABURISE 🎯</h1>
+      
+      <div class="game-info">
+        <div class="info-card score-info">
+          💰 Score: <span id="scoreValue">0</span>
+        </div>
+        <div class="info-card level-info">
+          🏆 Level: <span id="levelValue">1</span> / <span id="totalLevels">0</span>
+          <span class="difficulty-badge" id="difficultyBadge">EASY</span>
+        </div>
+        <div class="info-card timer" id="timer">
+          ⏰ Time: 02:00
+        </div>
+      </div>
 
-function loadPuzzle(index){
-  imageGrid.innerHTML=""; answerDiv.innerHTML=""; keyboardDiv.innerHTML="";
-  const puzzle = puzzles[index];
-  currentAnswer = Array(puzzle.word.length).fill('');
-  puzzle.images.forEach(src=>{
-    const img=document.createElement('img'); img.src=src; imageGrid.appendChild(img);
-  });
-  puzzle.word.split('').forEach((l,i)=>{
-    const slot=document.createElement('div'); slot.className='answer-slot'; slot.dataset.index=i; answerDiv.appendChild(slot);
-  });
-  const letters=shuffle(puzzle.word.split('').concat('ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')));
-  letters.forEach(letter=>{
-    const key=document.createElement('button'); key.className='key'; key.textContent=letter;
-    key.addEventListener('click',()=>pressKey(letter,key));
-    keyboardDiv.appendChild(key);
-  });
-}
+      <div class="progress-container">
+        <div class="progress-header">
+          <span class="progress-title">📊 Progress</span>
+          <span class="progress-stats"><span id="completedCount">0</span> / <span id="totalCount">0</span> completed</span>
+        </div>
+        <div class="progress-bar-container">
+          <div class="progress-bar-fill" id="progressBar" style="width: 0%"></div>
+        </div>
+        <div class="progress-trophies">
+          <div class="trophy-item">
+            <div class="trophy-icon" id="trophy25">🥉</div>
+            <div class="trophy-label" id="trophy25Label">25%</div>
+          </div>
+          <div class="trophy-item">
+            <div class="trophy-icon" id="trophy50">🥈</div>
+            <div class="trophy-label" id="trophy50Label">50%</div>
+          </div>
+          <div class="trophy-item">
+            <div class="trophy-icon" id="trophy75">🥇</div>
+            <div class="trophy-label" id="trophy75Label">75%</div>
+          </div>
+          <div class="trophy-item">
+            <div class="trophy-icon" id="trophy100">🏆</div>
+            <div class="trophy-label" id="trophy100Label">100%</div>
+          </div>
+        </div>
+      </div>
 
-function pressKey(letter,key){
-  const emptyIndex=currentAnswer.findIndex(l=>'');
-  if(emptyIndex===-1) return;
-  currentAnswer[emptyIndex]=letter;
-  answerDiv.children[emptyIndex].textContent=letter;
-  key.disabled=true; key.classList.add('locked');
-  checkAnswer();
-}
+      <div class="hint-section" id="hint">
+        Click 💡 Hint to reveal the definition!
+      </div>
+      
+      <div class="grid" id="imageGrid"></div>
+      <div class="answer" id="answer"></div>
+      <div class="keyboard" id="keyboard"></div>
+      
+      <div class="controls">
+        <button class="btn back-btn" onclick="backToStart()">🏠 Menu</button>
+        <button class="btn" onclick="showHint()">💡 Hint</button>
+        <button class="btn letter-hint-btn" onclick="showLetterHint()" id="letterHintBtn">
+          🔤 Letter Hint <span class="hint-counter" id="hintCounter">(2 left)</span>
+        </button>
+        <button class="btn" onclick="resetPuzzle()">🔄 Reset</button>
+        <button class="btn" onclick="nextPuzzle()" id="nextBtn" style="display:none;">➡️ Next</button>
+      </div>
+      
+      <div id="successMessage" style="display:none;"></div>
+    </div>
+  </div>
 
-function checkAnswer(){
-  const word=puzzles[currentPuzzle].word;
-  if(currentAnswer.join('')===word){
-    score+=10;
-    scoreEl.textContent=score;
-    alert('Correct! 🎉');
-    currentPuzzle=(currentPuzzle+1)%puzzles.length;
-    loadPuzzle(currentPuzzle);
-  }
-}
+  <script>
+    const icons = [
+      'https://cdn-icons-png.flaticon.com/512/1041/1041916.png',
+      'https://cdn-icons-png.flaticon.com/512/159/159832.png',
+      'https://cdn-icons-png.flaticon.com/512/2462/2462719.png',
+      'https://cdn-icons-png.flaticon.com/512/2922/2922510.png',
+    ];
 
-function revealLetter(){
-  const puzzle=puzzles[currentPuzzle];
-  const emptyIndices=currentAnswer.map((v,i)=>v===''?i:-1).filter(i=>i!==-1);
-  if(emptyIndices.length===0) return;
-  const randIndex=emptyIndices[Math.floor(Math.random()*emptyIndices.length)];
-  const letter=puzzle.word[randIndex];
-  currentAnswer[randIndex]=letter;
-  answerDiv.children[randIndex].textContent=letter;
-  // Lock the key if exists
-  Array.from(keyboardDiv.children).forEach(k=>{ if(k.textContent===letter && !k.classList.contains('locked')){ k.disabled=true; k.classList.add('locked'); } });
-  score-=5; scoreEl.textContent=score;
-}
+    function createSideIcons(containerId) {
+      const container = document.getElementById(containerId);
+      const fragment = document.createDocumentFragment();
+      
+      for (let i = 0; i < 15; i++) {
+        const img = document.createElement('img');
+        img.src = icons[Math.floor(Math.random() * icons.length)];
+        img.style.top = Math.random() * 100 + '%';
+        img.style.left = Math.random() * 100 + '%';
+        img.style.transform = `rotate(${Math.random() * 360}deg) scale(${0.6 + Math.random() * 0.4})`;
+        img.style.animationDelay = Math.random() * 6 + 's';
+        img.loading = 'lazy';
+        fragment.appendChild(img);
+      }
+      container.appendChild(fragment);
+    }
 
-function activateExtraLife(){ extraLifeActive=true; alert('Extra Life Activated! You can make one mistake.'); }
+    createSideIcons('leftBg');
+    createSideIcons('rightBg');
 
-// --- Event Listeners ---
-revealLetterBtn.addEventListener('click',revealLetter);
-extraLifeBtn.addEventListener('click',activateExtraLife);
+    const allPuzzles = [
+      // EASY (4-5 letters) - 21 words
+      { word: 'ABIDE', difficulty: 'easy', clues: ['⏳', '📋', '🏠', '✅'], labels: ['Wait', 'Follow', 'Stay', 'Comply'], hint: 'To accept or follow rules; to remain or stay' },
+      { word: 'ADLIB', difficulty: 'easy', clues: ['🎭', '🎤', '💭', '🎪'], labels: ['Improvise', 'Perform', 'Spontaneous', 'Act'], hint: 'To improvise or speak without preparation' },
+      { word: 'BRAG', difficulty: 'easy', clues: ['🗣️', '💪', '🏆', '😎'], labels: ['Boast', 'Show off', 'Winner', 'Pride'], hint: 'To boast about achievements or possessions' },
+      { word: 'BUNK', difficulty: 'easy', clues: ['🛏️', '❌', '🗑️', '🤥'], labels: ['Bed', 'False', 'Nonsense', 'Lies'], hint: 'Nonsense or a sleeping berth' },
+      { word: 'CEASE', difficulty: 'easy', clues: ['🛑', '❌', '⏹️', '🚫'], labels: ['Stop', 'End', 'Halt', 'Quit'], hint: 'To bring or come to an end; to stop' },
+      { word: 'EDIBLE', difficulty: 'easy', clues: ['🍎', '🍽️', '✅', '👄'], labels: ['Food', 'Eat', 'Safe', 'Consume'], hint: 'Suitable or safe for eating' },
+      { word: 'ENNUI', difficulty: 'easy', clues: ['😴', '💤', '😑', '⏰'], labels: ['Bored', 'Tired', 'Dull', 'Weary'], hint: 'A feeling of listlessness and dissatisfaction' },
+      { word: 'GOAL', difficulty: 'easy', clues: ['🎯', '🏁', '⚽', '🎖️'], labels: ['Target', 'Finish', 'Score', 'Achievement'], hint: 'An aim or desired result' },
+      { word: 'GRACE', difficulty: 'easy', clues: ['💃', '🙏', '✨', '😇'], labels: ['Elegance', 'Blessing', 'Beauty', 'Kindness'], hint: 'Elegance or divine favor' },
+      { word: 'JAUNT', difficulty: 'easy', clues: ['🚗', '🗺️', '🌄', '✈️'], labels: ['Trip', 'Journey', 'Travel', 'Excursion'], hint: 'A short journey for pleasure' },
+      { word: 'JIBE', difficulty: 'easy', clues: ['😏', '🤔', '✅', '🤝'], labels: ['Tease', 'Match', 'Agree', 'Align'], hint: 'To be in accordance or to make a mocking remark' },
+      { word: 'LOAD', difficulty: 'easy', clues: ['📦', '🏋️', '💼', '⬆️'], labels: ['Package', 'Weight', 'Carry', 'Upload'], hint: 'A weight or burden to be carried' },
+      { word: 'LOGIC', difficulty: 'easy', clues: ['🧠', '🔍', '✓', '💡'], labels: ['Reasoning', 'Think', 'Correct', 'Smart'], hint: 'Reasoning conducted according to strict principles' },
+      { word: 'LOOP', difficulty: 'easy', clues: ['🔄', '⭕', '🔁', '∞'], labels: ['Circle', 'Round', 'Repeat', 'Endless'], hint: 'A structure that repeats or forms a circle' },
+      { word: 'NIMBLE', difficulty: 'easy', clues: ['🤸', '⚡', '🦊', '👟'], labels: ['Agile', 'Quick', 'Swift', 'Fast'], hint: 'Quick and light in movement or action' },
+      { word: 'NOVEL', difficulty: 'easy', clues: ['📚', '✨', '🆕', '💡'], labels: ['Book', 'New', 'Fresh', 'Original'], hint: 'New and original; also a book' },
+      { word: 'QUEUE', difficulty: 'easy', clues: ['👥', '⏳', '📋', '➡️'], labels: ['Line', 'Wait', 'List', 'Order'], hint: 'A line of people or things waiting their turn' },
+      { word: 'TASK', difficulty: 'easy', clues: ['📝', '✅', '💼', '🎯'], labels: ['Job', 'Done', 'Work', 'Goal'], hint: 'A piece of work to be done or undertaken' },
+      { word: 'USER', difficulty: 'easy', clues: ['👤', '💻', '🖱️', '📱'], labels: ['Person', 'Computer', 'Click', 'Device'], hint: 'A person who uses a product or service' },
+      { word: 'VOICE', difficulty: 'easy', clues: ['🗣️', '🎤', '📢', '👄'], labels: ['Speak', 'Mic', 'Sound', 'Talk'], hint: 'Sound produced by speaking or singing' },
+      { word: 'WEB', difficulty: 'easy', clues: ['🌐', '🕸️', '💻', '🔗'], labels: ['Internet', 'Spider', 'Online', 'Link'], hint: 'The World Wide Web or a spider\'s creation' },
 
-// --- Initialize ---
-loadPuzzle(currentPuzzle);
-</script>
+      // MEDIUM (6-7 letters) - 33 words
+      { word: 'ABRADE', difficulty: 'medium', clues: ['🔨', '😣', '🩹', '⚙️'], labels: ['Scrape', 'Hurt', 'Wound', 'Wear'], hint: 'To scrape or wear away by friction' },
+      { word: 'ACCENT', difficulty: 'medium', clues: ['🗣️', '🌍', '🎭', '🔊'], labels: ['Speech', 'Region', 'Emphasis', 'Tone'], hint: 'A distinctive way of pronunciation' },
+      { word: 'BENEFIT', difficulty: 'medium', clues: ['✅', '💰', '👍', '🎁'], labels: ['Advantage', 'Profit', 'Good', 'Gain'], hint: 'An advantage or profit gained from something' },
+      { word: 'BINMAN', difficulty: 'medium', clues: ['🗑️', '🚛', '👷', '♻️'], labels: ['Trash', 'Truck', 'Worker', 'Recycle'], hint: 'A person who collects refuse' },
+      { word: 'BURNISH', difficulty: 'medium', clues: ['✨', '🔨', '💎', '🪙'], labels: ['Polish', 'Shine', 'Enhance', 'Improve'], hint: 'To polish by rubbing' },
+      { word: 'CALLOW', difficulty: 'medium', clues: ['👶', '🆕', '🌱', '😊'], labels: ['Young', 'Inexperienced', 'Immature', 'Naive'], hint: 'Young and inexperienced' },
+      { word: 'CAPRICE', difficulty: 'medium', clues: ['🎭', '💭', '🌪️', '🎲'], labels: ['Whim', 'Impulse', 'Change', 'Random'], hint: 'A sudden and unaccountable change of mood' },
+      { word: 'FAMINE', difficulty: 'medium', clues: ['🍽️', '😢', '💀', '🌾'], labels: ['Hunger', 'Sad', 'Death', 'Crop'], hint: 'Extreme scarcity of food' },
+      { word: 'FIASCO', difficulty: 'medium', clues: ['💥', '❌', '😱', '🔥'], labels: ['Disaster', 'Fail', 'Chaos', 'Mess'], hint: 'A complete failure or disaster' },
+      { word: 'HANDLE', difficulty: 'medium', clues: ['🚪', '👋', '⚙️', '🤲'], labels: ['Door', 'Grip', 'Manage', 'Hold'], hint: 'To manage or the part used to hold something' },
+      { word: 'HOTLINE', difficulty: 'medium', clues: ['📞', '🚨', '💬', '🆘'], labels: ['Phone', 'Emergency', 'Call', 'Help'], hint: 'A direct telephone line for urgent matters' },
+      { word: 'INBOUND', difficulty: 'medium', clues: ['📞', '⬇️', '📥', '👋'], labels: ['Incoming', 'Arrive', 'Receive', 'Enter'], hint: 'Traveling toward a place' },
+      { word: 'JARGON', difficulty: 'medium', clues: ['🗣️', '💼', '🤔', '📚'], labels: ['Language', 'Business', 'Technical', 'Terms'], hint: 'Special words used by a profession' },
+      { word: 'KINDLE', difficulty: 'medium', clues: ['🔥', '💡', '📖', '✨'], labels: ['Ignite', 'Inspire', 'Device', 'Start'], hint: 'To start a fire or arouse emotion' },
+      { word: 'KINDRED', difficulty: 'medium', clues: ['👨‍👩‍👧', '🤝', '💕', '🔗'], labels: ['Family', 'Similar', 'Love', 'Related'], hint: 'Related by blood or having similar character' },
+      { word: 'KNAVE', difficulty: 'medium', clues: ['🃏', '😈', '🎭', '👎'], labels: ['Card', 'Villain', 'Rogue', 'Dishonest'], hint: 'A dishonest or unscrupulous person' },
+      { word: 'LIBRARY', difficulty: 'medium', clues: ['📚', '🏛️', '📖', '🤫'], labels: ['Books', 'Building', 'Read', 'Quiet'], hint: 'A collection of books or resources' },
+      { word: 'MEMORY', difficulty: 'medium', clues: ['🧠', '💭', '💾', '⏮️'], labels: ['Brain', 'Remember', 'Storage', 'Past'], hint: 'The ability to remember or computer storage' },
+      { word: 'MODULE', difficulty: 'medium', clues: ['📦', '🧩', '⚙️', '🔧'], labels: ['Unit', 'Component', 'Part', 'Section'], hint: 'A self-contained unit or component' },
+      { word: 'NOTABLE', difficulty: 'medium', clues: ['⭐', '🏆', '👑', '💡'], labels: ['Famous', 'Important', 'Special', 'Remarkable'], hint: 'Worthy of attention or remarkable' },
+      { word: 'NURTURE', difficulty: 'medium', clues: ['👶', '🌱', '💕', '📈'], labels: ['Baby', 'Grow', 'Care', 'Develop'], hint: 'To care for and encourage growth' },
+      { word: 'OMINOUS', difficulty: 'medium', clues: ['☁️', '😰', '⚠️', '🌩️'], labels: ['Dark', 'Scary', 'Warning', 'Threatening'], hint: 'Giving the impression something bad will happen' },
+      { word: 'OPULENT', difficulty: 'medium', clues: ['💎', '👑', '🏰', '💰'], labels: ['Luxury', 'Wealthy', 'Palace', 'Rich'], hint: 'Ostentatiously rich and luxurious' },
+      { word: 'QUALITY', difficulty: 'medium', clues: ['⭐', '✅', '💯', '🏆'], labels: ['Excellence', 'Good', 'Perfect', 'Standard'], hint: 'The standard of something as measured against others' },
+      { word: 'QUOTA', difficulty: 'medium', clues: ['📊', '🎯', '💯', '📈'], labels: ['Target', 'Goal', 'Limit', 'Amount'], hint: 'A limited quantity that is officially allowed' },
+      { word: 'REQUEST', difficulty: 'medium', clues: ['🙏', '📝', '❓', '🤝'], labels: ['Ask', 'Form', 'Question', 'Polite'], hint: 'An act of asking politely for something' },
+      { word: 'REPORT', difficulty: 'medium', clues: ['📄', '📊', '✍️', '💼'], labels: ['Document', 'Data', 'Write', 'Business'], hint: 'A detailed account or statement' },
+      { word: 'REVIEW', difficulty: 'medium', clues: ['⭐', '📝', '👀', '🔍'], labels: ['Rating', 'Feedback', 'Examine', 'Check'], hint: 'A formal assessment or examination' },
+      { word: 'SUPPORT', difficulty: 'medium', clues: ['🤝', '💪', '🆘', '📞'], labels: ['Help', 'Assist', 'Aid', 'Service'], hint: 'To give assistance or hold up' },
+      { word: 'UPGRADE', difficulty: 'medium', clues: ['⬆️', '✨', '🆕', '💻'], labels: ['Improve', 'Better', 'New', 'Update'], hint: 'To raise to a higher standard or version' },
+      { word: 'UTILITY', difficulty: 'medium', clues: ['⚡', '🔧', '💡', '🚰'], labels: ['Power', 'Tool', 'Service', 'Water'], hint: 'The state of being useful or a public service' },
+      { word: 'VERSION', difficulty: 'medium', clues: ['🔢', '📝', '🆕', '💻'], labels: ['Number', 'Edition', 'Update', 'Release'], hint: 'A particular form of something' },
+      { word: 'WEBSITE', difficulty: 'medium', clues: ['🌐', '💻', '🔗', '📱'], labels: ['Internet', 'Online', 'Link', 'Page'], hint: 'A location on the World Wide Web' },
+
+      // HARD (8-9 letters) - 46 words
+      { word: 'AGGRAVATE', difficulty: 'hard', clues: ['😤', '🔥', '😠', '💢'], labels: ['Annoy', 'Anger', 'Mad', 'Irritate'], hint: 'To make a problem worse or annoy someone' },
+      { word: 'CHARLATAN', difficulty: 'hard', clues: ['🎭', '🤥', '💰', '🎪'], labels: ['Fake', 'Liar', 'Fraud', 'Deceiver'], hint: 'A person falsely claiming special knowledge' },
+      { word: 'CHASTISE', difficulty: 'hard', clues: ['😠', '✋', '📢', '⚖️'], labels: ['Scold', 'Punish', 'Rebuke', 'Discipline'], hint: 'To rebuke or reprimand severely' },
+      { word: 'DAUNTLESS', difficulty: 'hard', clues: ['🦁', '💪', '⚔️', '🛡️'], labels: ['Brave', 'Strong', 'Fearless', 'Bold'], hint: 'Showing fearlessness and determination' },
+      { word: 'DEFIANCE', difficulty: 'hard', clues: ['✊', '🚫', '😤', '⚡'], labels: ['Resist', 'Refuse', 'Rebel', 'Challenge'], hint: 'Open resistance or bold disobedience' },
+      { word: 'DESCENDANT', difficulty: 'hard', clues: ['👶', '🧬', '👨‍👩‍👧', '🌳'], labels: ['Child', 'DNA', 'Family', 'Lineage'], hint: 'A person descended from an ancestor' },
+      { word: 'DETRIMENTAL', difficulty: 'hard', clues: ['❌', '💀', '⚠️', '👎'], labels: ['Harmful', 'Dangerous', 'Warning', 'Bad'], hint: 'Tending to cause harm or damage' },
+      { word: 'DISSEMINATE', difficulty: 'hard', clues: ['📢', '🌍', '📡', '📰'], labels: ['Spread', 'Broadcast', 'Share', 'Distribute'], hint: 'To spread information widely' },
+      { word: 'EGOTISTICAL', difficulty: 'hard', clues: ['😎', '🪞', '👑', '💯'], labels: ['Arrogant', 'Mirror', 'Self', 'Vain'], hint: 'Excessively conceited or self-absorbed' },
+      { word: 'ELOQUENT', difficulty: 'hard', clues: ['🗣️', '✨', '🎭', '📖'], labels: ['Speak', 'Fluent', 'Persuasive', 'Articulate'], hint: 'Fluent and persuasive in speaking' },
+      { word: 'EMBODY', difficulty: 'hard', clues: ['🎯', '💡', '🎭', '✨'], labels: ['Represent', 'Personify', 'Express', 'Show'], hint: 'To give tangible form to an idea' },
+      { word: 'FABRICATE', difficulty: 'hard', clues: ['🔨', '🤥', '✂️', '🏭'], labels: ['Make', 'Lie', 'Create', 'Factory'], hint: 'To invent or manufacture something' },
+      { word: 'FALLACY', difficulty: 'hard', clues: ['❌', '🤔', '💭', '🚫'], labels: ['Wrong', 'Error', 'False', 'Mistaken'], hint: 'A mistaken belief based on unsound argument' },
+      { word: 'FASTIDIOUS', difficulty: 'hard', clues: ['🧹', '✨', '🔍', '👔'], labels: ['Clean', 'Perfect', 'Detail', 'Neat'], hint: 'Very attentive to detail and accuracy' },
+      { word: 'GREETING', difficulty: 'hard', clues: ['👋', '😊', '🤝', '💬'], labels: ['Hello', 'Welcome', 'Handshake', 'Message'], hint: 'A polite word or sign of welcome' },
+      { word: 'GRIEVANCE', difficulty: 'hard', clues: ['😠', '📢', '⚖️', '📝'], labels: ['Complaint', 'Protest', 'Justice', 'Issue'], hint: 'A real or imagined cause for complaint' },
+      { word: 'GUIDELINE', difficulty: 'hard', clues: ['📋', '➡️', '📏', '✅'], labels: ['Rule', 'Direction', 'Standard', 'Policy'], hint: 'A general rule or piece of advice' },
+      { word: 'INCIDENT', difficulty: 'hard', clues: ['⚠️', '📋', '🚨', '💻'], labels: ['Event', 'Report', 'Alert', 'Problem'], hint: 'An event or occurrence, especially problematic' },
+      { word: 'INTEGRATE', difficulty: 'hard', clues: ['🔗', '🤝', '⚙️', '🧩'], labels: ['Connect', 'Combine', 'Merge', 'Unite'], hint: 'To combine parts into a whole' },
+      { word: 'INVENTORY', difficulty: 'hard', clues: ['📦', '📋', '🏪', '🔢'], labels: ['Stock', 'List', 'Store', 'Count'], hint: 'A complete list of items or goods' },
+      { word: 'JEOPARDIZE', difficulty: 'hard', clues: ['⚠️', '😰', '💀', '🎲'], labels: ['Risk', 'Danger', 'Threaten', 'Gamble'], hint: 'To put something at risk of harm' },
+      { word: 'JUSTIFY', difficulty: 'hard', clues: ['✅', '📝', '⚖️', '💭'], labels: ['Explain', 'Reason', 'Balance', 'Defend'], hint: 'To show something to be right or reasonable' },
+      { word: 'KILLJOY', difficulty: 'hard', clues: ['😒', '🎉', '😑', '⛔'], labels: ['Boring', 'Party', 'Negative', 'Stop'], hint: 'A person who spoils others\' enjoyment' },
+      { word: 'KLEPTOMANIAC', difficulty: 'hard', clues: ['🕵️', '💰', '👜', '🏪'], labels: ['Thief', 'Money', 'Steal', 'Store'], hint: 'A person with an irresistible urge to steal' },
+      { word: 'LATENCY', difficulty: 'hard', clues: ['⏱️', '⏳', '💻', '🐌'], labels: ['Delay', 'Wait', 'Computer', 'Slow'], hint: 'A delay before data transfer begins' },
+      { word: 'MIDDLEWARE', difficulty: 'hard', clues: ['💻', '🔗', '⚙️', '🖥️'], labels: ['Software', 'Connect', 'System', 'Server'], hint: 'Software that connects different applications' },
+      { word: 'NAVIGATE', difficulty: 'hard', clues: ['🗺️', '🧭', '🚢', '🔍'], labels: ['Map', 'Compass', 'Steer', 'Find'], hint: 'To plan and direct a route or course' },
+      { word: 'OBFUSCATE', difficulty: 'hard', clues: ['🌫️', '🤔', '❓', '🎭'], labels: ['Confuse', 'Unclear', 'Puzzle', 'Hide'], hint: 'To render unclear or unintelligible' },
+      { word: 'OBSOLETE', difficulty: 'hard', clues: ['📼', '⏰', '🗑️', '🦕'], labels: ['Old', 'Outdated', 'Trash', 'Ancient'], hint: 'No longer produced or used; outdated' },
+      { word: 'OSTRACIZE', difficulty: 'hard', clues: ['🚪', '😢', '🚫', '👥'], labels: ['Exclude', 'Sad', 'Reject', 'Outcast'], hint: 'To exclude from a society or group' },
+      { word: 'PACIFIST', difficulty: 'hard', clues: ['☮️', '🕊️', '❌', '🤝'], labels: ['Peace', 'Dove', 'Anti-war', 'Harmony'], hint: 'A person who believes in peace, not war' },
+      { word: 'PARADIGM', difficulty: 'hard', clues: ['💡', '🔄', '📊', '🧠'], labels: ['Model', 'Change', 'Framework', 'Pattern'], hint: 'A typical example or pattern of something' },
+      { word: 'PATRIOTISM', difficulty: 'hard', clues: ['🇺🇸', '❤️', '🎖️', '🗽'], labels: ['Country', 'Love', 'Pride', 'Nation'], hint: 'Devotion to and support for one\'s country' },
+      { word: 'PEDAGOGY', difficulty: 'hard', clues: ['📚', '👨‍🏫', '🎓', '✏️'], labels: ['Education', 'Teacher', 'Learn', 'Method'], hint: 'The method and practice of teaching' },
+      { word: 'PRAGMATIC', difficulty: 'hard', clues: ['💼', '✅', '🎯', '⚙️'], labels: ['Practical', 'Realistic', 'Effective', 'Sensible'], hint: 'Dealing with things practically' },
+      { word: 'RESOLUTION', difficulty: 'hard', clues: ['✅', '🎯', '📺', '💪'], labels: ['Solution', 'Goal', 'Quality', 'Determination'], hint: 'A firm decision or the quality of an image' },
+      { word: 'RESPONSE', difficulty: 'hard', clues: ['💬', '↩️', '✉️', '📞'], labels: ['Reply', 'Answer', 'Message', 'Callback'], hint: 'A reply or reaction to something' },
+      { word: 'SCALABILITY', difficulty: 'hard', clues: ['📈', '💻', '⬆️', '🔧'], labels: ['Growth', 'System', 'Expand', 'Capacity'], hint: 'The capacity to be changed in size or scale' },
+      { word: 'SECURITY', difficulty: 'hard', clues: ['🔒', '🛡️', '👮', '🔐'], labels: ['Lock', 'Protection', 'Guard', 'Safe'], hint: 'The state of being free from danger' },
+      { word: 'SOFTWARE', difficulty: 'hard', clues: ['💻', '📱', '⚙️', '🖥️'], labels: ['Program', 'App', 'Code', 'Computer'], hint: 'Programs used to operate computers' },
+      { word: 'SOLUTION', difficulty: 'hard', clues: ['✅', '💡', '🔧', '🎯'], labels: ['Answer', 'Idea', 'Fix', 'Resolve'], hint: 'A means of solving a problem' },
+      { word: 'TECHNOLOGY', difficulty: 'hard', clues: ['💻', '🔬', '⚙️', '🚀'], labels: ['Computer', 'Science', 'Machine', 'Innovation'], hint: 'The application of scientific knowledge' },
+      { word: 'TESTING', difficulty: 'hard', clues: ['🧪', '✅', '🔍', '📊'], labels: ['Experiment', 'Check', 'Examine', 'Evaluate'], hint: 'The process of evaluating something' },
+      { word: 'TRAINING', difficulty: 'hard', clues: ['📚', '🏋️', '👨‍🏫', '🎓'], labels: ['Learn', 'Exercise', 'Teach', 'Education'], hint: 'The action of teaching skills' },
+      { word: 'USABILITY', difficulty: 'hard', clues: ['👍', '😊', '💻', '✅'], labels: ['Easy', 'Friendly', 'Interface', 'Simple'], hint: 'The ease of use of a product' },
+      { word: 'VALIDATE', difficulty: 'hard', clues: ['✅', '🔍', '📋', '💯'], labels: ['Verify', 'Check', 'Confirm', 'Approve'], hint: 'To check or prove the validity of something' },
+      { word: 'VOCABULARY', difficulty: 'hard', clues: ['📚', '🗣️', '📝', '🧠'], labels: ['Words', 'Language', 'Dictionary', 'Knowledge'], hint: 'The body of words used in a language' },
+      { word: 'WIRELESS', difficulty: 'hard', clues: ['📡', '📱', '💻', '🌐'], labels: ['Signal', 'Mobile', 'WiFi', 'Network'], hint: 'Using radio or electromagnetic waves' },
+      { word: 'WORKFLOW', difficulty: 'hard', clues: ['📊', '⚙️', '➡️', '💼'], labels: ['Process', 'System', 'Steps', 'Business'], hint: 'The sequence of processes through work' },
+      { word: 'WORKSPACE', difficulty: 'hard', clues: ['💼', '🖥️', '🪑', '📁'], labels: ['Office', 'Desk', 'Chair', 'Area'], hint: 'An area where work is done' }
+    ];
+
+    let gameState = {
+      selectedDifficulty: null,
+      currentPuzzle: 0,
+      currentAnswer: [],
+      score: 0,
+      timeLeft: 120,
+      puzzleStartTime: 120,
+      timerInterval: null,
+      usedLetterIndices: [],
+      letterHintsUsed: 0,
+      maxLetterHints: 2,
+      gameActive: false,
+      puzzles: [],
+      keyboardLetters: [],
+      completedPuzzles: 0,
+      trophiesEarned: {
+        trophy25: false,
+        trophy50: false,
+        trophy75: false,
+        trophy100: false
+      }
+    };
+
+    function shuffleArray(array) {
+      const shuffled = [...array];
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+return shuffled;
+    }
+
+    function generateKeyboardLetters(word) {
+      const letters = word.split('');
+      const extraLettersCount = Math.min(6, Math.floor(word.length * 0.5));
+      const allLetters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+      const usedLetters = new Set(letters.map(l => l.toUpperCase()));
+      
+      const extraLetters = [];
+      while (extraLetters.length < extraLettersCount) {
+        const randomLetter = allLetters[Math.floor(Math.random() * allLetters.length)];
+        if (!usedLetters.has(randomLetter) && !extraLetters.includes(randomLetter)) {
+          extraLetters.push(randomLetter);
+        }
+      }
+      
+      const allKeyboardLetters = [...letters.map(l => l.toUpperCase()), ...extraLetters];
+      return shuffleArray(allKeyboardLetters);
+    }
+
+    function startGame(difficulty) {
+      gameState.selectedDifficulty = difficulty;
+      gameState.puzzles = allPuzzles.filter(p => p.difficulty === difficulty);
+      
+      if (gameState.puzzles.length === 0) {
+        alert('No puzzles available for this difficulty yet!');
+        return;
+      }
+      
+      gameState.currentPuzzle = 0;
+      gameState.score = 0;
+      gameState.timeLeft = 120;
+      gameState.gameActive = true;
+      gameState.completedPuzzles = 0;
+      gameState.trophiesEarned = {
+        trophy25: false,
+        trophy50: false,
+        trophy75: false,
+        trophy100: false
+      };
+      
+      document.getElementById('startScreen').style.display = 'none';
+      document.getElementById('gameScreen').style.display = 'block';
+      
+      document.getElementById('totalLevels').textContent = gameState.puzzles.length;
+      document.getElementById('totalCount').textContent = gameState.puzzles.length;
+      updateProgressBar();
+      
+      loadPuzzle();
+      startTimer();
+    }
+
+    function backToStart() {
+      if (confirm('Are you sure you want to return to the main menu? Your progress will be lost.')) {
+        clearInterval(gameState.timerInterval);
+        gameState = {
+          selectedDifficulty: null,
+          currentPuzzle: 0,
+          currentAnswer: [],
+          score: 0,
+          timeLeft: 120,
+          puzzleStartTime: 120,
+          timerInterval: null,
+          usedLetterIndices: [],
+          letterHintsUsed: 0,
+          maxLetterHints: 2,
+          gameActive: false,
+          puzzles: [],
+          keyboardLetters: [],
+          completedPuzzles: 0,
+          trophiesEarned: {
+            trophy25: false,
+            trophy50: false,
+            trophy75: false,
+            trophy100: false
+          }
+        };
+        
+        document.getElementById('startScreen').style.display = 'flex';
+        document.getElementById('gameScreen').style.display = 'none';
+        document.getElementById('scoreValue').textContent = '0';
+      }
+    }
+
+    function updateProgressBar() {
+      const total = gameState.puzzles.length;
+      const completed = gameState.completedPuzzles;
+      const percentage = (completed / total) * 100;
+      
+      document.getElementById('completedCount').textContent = completed;
+      document.getElementById('progressBar').style.width = percentage + '%';
+      
+      checkTrophyMilestone(percentage);
+    }
+
+    function checkTrophyMilestone(percentage) {
+      if (percentage >= 25 && !gameState.trophiesEarned.trophy25) {
+        gameState.trophiesEarned.trophy25 = true;
+        earnTrophy('trophy25', '🥉 Bronze Trophy!', '25% Complete');
+      }
+      if (percentage >= 50 && !gameState.trophiesEarned.trophy50) {
+        gameState.trophiesEarned.trophy50 = true;
+        earnTrophy('trophy50', '🥈 Silver Trophy!', '50% Complete');
+      }
+if (percentage >= 75 && !gameState.trophiesEarned.trophy75) {
+        gameState.trophiesEarned.trophy75 = true;
+        earnTrophy('trophy75', '🥇 Gold Trophy!', '75% Complete');
+      }
+      if (percentage >= 100 && !gameState.trophiesEarned.trophy100) {
+        gameState.trophiesEarned.trophy100 = true;
+        earnTrophy('trophy100', '🏆 Champion Trophy!', '100% Complete');
+      }
+    }
+
+    function earnTrophy(trophyId, title, subtitle) {
+      const icon = document.getElementById(trophyId);
+      const label = document.getElementById(trophyId + 'Label');
+      
+      icon.classList.add('earned');
+      label.classList.add('earned');
+      
+      showTrophyPopup(icon.textContent, title, subtitle);
+    }
+
+    function showTrophyPopup(emoji, title, subtitle) {
+      const popup = document.createElement('div');
+      popup.className = 'trophy-popup';
+      popup.innerHTML = `
+        <span class="trophy-popup-icon">${emoji}</span>
+        <div>${title}</div>
+        <div style="font-size: 0.6em; margin-top: 10px;">${subtitle}</div>
+      `;
+      document.body.appendChild(popup);
+      
+      setTimeout(() => {
+        if (popup.parentNode) {
+          popup.parentNode.removeChild(popup);
+        }
+      }, 3000);
+    }
+
+    function calculateScore(puzzle) {
+      const timeRemaining = gameState.timeLeft;
+      
+      let baseScore = 0;
+      if (puzzle.difficulty === 'easy') baseScore = 100;
+      else if (puzzle.difficulty === 'medium') baseScore = 200;
+      else if (puzzle.difficulty === 'hard') baseScore = 300;
+      
+      const letterBonus = puzzle.word.length * 10;
+      const speedBonus = Math.max(0, Math.floor(timeRemaining * 2));
+      const hintPenalty = gameState.letterHintsUsed * 50;
+      
+      const totalScore = Math.max(baseScore + letterBonus + speedBonus - hintPenalty, 50);
+      return totalScore;
+    }
+
+    function showPointsPopup(points) {
+      const popup = document.createElement('div');
+      popup.className = 'points-popup';
+      popup.textContent = `+${points} points! 🎉`;
+      document.body.appendChild(popup);
+      
+      setTimeout(() => {
+        if (popup.parentNode) {
+          popup.parentNode.removeChild(popup);
+        }
+      }, 2000);
+    }
+
+    function startTimer() {
+      if (gameState.timerInterval) clearInterval(gameState.timerInterval);
+      
+      gameState.timerInterval = setInterval(() => {
+        if (!gameState.gameActive) return;
+        
+        gameState.timeLeft--;
+        updateTimerDisplay();
+        
+        if (gameState.timeLeft <= 10) {
+          document.getElementById('timer').classList.add('warning');
+        }
+        
+        if (gameState.timeLeft <= 0) {
+          clearInterval(gameState.timerInterval);
+          endGame();
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const minutes = Math.floor(gameState.timeLeft / 60);
+      const seconds = gameState.timeLeft % 60;
+      document.getElementById('timer').innerHTML = `⏰ Time: ${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    }
+
+    function endGame() {
+      gameState.gameActive = false;
+      document.getElementById('timer').innerHTML = '⏰ Time\'s Up!';
+      document.getElementById('keyboard').style.pointerEvents = 'none';
+      showGameOverMessage();
+    }
+
+    function showGameOverMessage() {
+      const message = document.getElementById('successMessage');
+      message.innerHTML = `🎮 Game Over!<br>Final Score: <strong>${gameState.score}</strong> points<br>Completed: ${gameState.currentPuzzle}/${gameState.puzzles.length} puzzles`;
+      message.style.display = 'block';
+      message.style.background = 'linear-gradient(145deg, #ff6b6b, #ff5555)';
+    }
+
+    function loadPuzzle() {
+      if (gameState.currentPuzzle >= gameState.puzzles.length) {
+        showWinMessage();
+        return;
+      }
+      
+      const puzzle = gameState.puzzles[gameState.currentPuzzle];
+      gameState.currentAnswer = new Array(puzzle.word.length).fill('');
+      gameState.usedLetterIndices = [];
+      gameState.letterHintsUsed = 0;
+      gameState.puzzleStartTime = gameState.timeLeft;
+      gameState.keyboardLetters = generateKeyboardLetters(puzzle.word);
+      
+      updateHintCounter();
+      updateImageGrid(puzzle);
+      updateAnswerSlots(puzzle);
+      updateKeyboard();
+      updateUI();
+    }
+
+    function updateImageGrid(puzzle) {
+      const grid = document.getElementById('imageGrid');
+      const fragment = document.createDocumentFragment();
+      grid.innerHTML = '';
+      
+      for (let i = 0; i < 4; i++) {
+        const container = document.createElement('div');
+        container.className = 'image-container';
+        container.innerHTML = `
+          ${puzzle.clues[i]}
+          <div class="image-label">${puzzle.labels[i]}</div>
+        `;
+        fragment.appendChild(container);
+      }
+      grid.appendChild(fragment);
+    }
+
+    function updateAnswerSlots(puzzle) {
+      const answer = document.getElementById('answer');
+      const fragment = document.createDocumentFragment();
+      answer.innerHTML = '';
+      
+      for (let i = 0; i < puzzle.word.length; i++) {
+        const slot = document.createElement('div');
+        slot.className = 'answer-slot';
+        slot.onclick = () => removeFromSlot(i);
+        fragment.appendChild(slot);
+      }
+      answer.appendChild(fragment);
+    }
+
+    function updateKeyboard() {
+      const keyboard = document.getElementById('keyboard');
+      const fragment = document.createDocumentFragment();
+      
+      keyboard.innerHTML = '';
+      keyboard.style.pointerEvents = 'auto';
+      
+      gameState.keyboardLetters.forEach((letter, index) => {
+        const key = document.createElement('button');
+        key.className = 'key';
+        key.textContent = letter;
+        key.dataset.index = index;
+        key.onclick = () => addLetter(index);
+        fragment.appendChild(key);
+      });
+      
+      keyboard.appendChild(fragment);
+    }
+
+function updateUI() {
+      const puzzle = gameState.puzzles[gameState.currentPuzzle];
+      document.getElementById('levelValue').textContent = gameState.currentPuzzle + 1;
+      document.getElementById('hint').textContent = 'Click 💡 Hint to reveal the definition!';
+      document.getElementById('successMessage').style.display = 'none';
+      document.getElementById('nextBtn').style.display = 'none';
+      document.getElementById('timer').classList.remove('warning');
+      
+      const badge = document.getElementById('difficultyBadge');
+      badge.textContent = puzzle.difficulty.toUpperCase();
+      badge.className = 'difficulty-badge difficulty-' + puzzle.difficulty;
+    }
+
+    function addLetter(keyIndex) {
+      if (!gameState.gameActive) return;
+      if (gameState.usedLetterIndices.includes(keyIndex)) return;
+      
+      const letter = gameState.keyboardLetters[keyIndex];
+      const emptyIndex = gameState.currentAnswer.indexOf('');
+      
+      if (emptyIndex !== -1) {
+        gameState.currentAnswer[emptyIndex] = letter;
+        gameState.usedLetterIndices.push(keyIndex);
+        
+        const slots = document.querySelectorAll('.answer-slot');
+        slots[emptyIndex].textContent = letter;
+        slots[emptyIndex].classList.add('filled');
+        
+        const keys = document.querySelectorAll('.key');
+        keys[keyIndex].classList.add('used');
+        
+        if (!gameState.currentAnswer.includes('')) {
+          checkAnswer();
+        }
+      }
+    }
+
+    function removeFromSlot(slotIndex) {
+      if (!gameState.gameActive) return;
+      
+      const letter = gameState.currentAnswer[slotIndex];
+      if (letter) {
+        const keyIndex = gameState.usedLetterIndices.find(idx => 
+          gameState.keyboardLetters[idx] === letter && 
+          gameState.currentAnswer.indexOf(letter) === slotIndex
+        );
+        
+        gameState.currentAnswer[slotIndex] = '';
+        const usedIndex = gameState.usedLetterIndices.indexOf(keyIndex);
+        if (usedIndex > -1) {
+          gameState.usedLetterIndices.splice(usedIndex, 1);
+        }
+        
+        const slots = document.querySelectorAll('.answer-slot');
+        slots[slotIndex].textContent = '';
+        slots[slotIndex].classList.remove('filled', 'hinted');
+        
+        const keys = document.querySelectorAll('.key');
+        if (keyIndex !== undefined) {
+          keys[keyIndex].classList.remove('used');
+        }
+      }
+    }
+
+    function checkAnswer() {
+      const puzzle = gameState.puzzles[gameState.currentPuzzle];
+      const userAnswer = gameState.currentAnswer.join('');
+      
+      if (userAnswer === puzzle.word) {
+        gameState.gameActive = false;
+        gameState.completedPuzzles++;
+        
+        const points = calculateScore(puzzle);
+        gameState.score += points;
+        
+        document.getElementById('scoreValue').textContent = gameState.score;
+        updateProgressBar();
+        showPointsPopup(points);
+        
+        const message = document.getElementById('successMessage');
+        message.innerHTML = `🎉 Correct! You earned ${points} points!<br>The word was: <strong>${puzzle.word}</strong>`;
+        message.style.display = 'block';
+        message.style.background = 'linear-gradient(145deg, #00ff88, #00cc66)';
+        
+        document.getElementById('nextBtn').style.display = 'inline-block';
+        document.getElementById('keyboard').style.pointerEvents = 'none';
+      } else {
+        const answerDiv = document.getElementById('answer');
+        answerDiv.style.animation = 'shake 0.5s';
+        setTimeout(() => {
+          answerDiv.style.animation = '';
+        }, 500);
+      }
+    }
+
+    function showHint() {
+      const puzzle = gameState.puzzles[gameState.currentPuzzle];
+      document.getElementById('hint').textContent = puzzle.hint;
+    }
+
+    function showLetterHint() {
+      if (gameState.letterHintsUsed >= gameState.maxLetterHints) {
+        alert('No more letter hints available for this puzzle!');
+        return;
+      }
+      
+      const puzzle = gameState.puzzles[gameState.currentPuzzle];
+      const emptyIndices = [];
+      
+      gameState.currentAnswer.forEach((letter, index) => {
+        if (letter === '' || letter !== puzzle.word[index]) {
+          emptyIndices.push(index);
+        }
+      });
+if (emptyIndices.length > 0) {
+        const randomIndex = emptyIndices[Math.floor(Math.random() * emptyIndices.length)];
+        const correctLetter = puzzle.word[randomIndex];
+        
+        if (gameState.currentAnswer[randomIndex]) {
+          removeFromSlot(randomIndex);
+        }
+        
+        const keyIndex = gameState.keyboardLetters.findIndex((letter, idx) => 
+          letter === correctLetter && !gameState.usedLetterIndices.includes(idx)
+        );
+        
+        if (keyIndex !== -1) {
+          gameState.currentAnswer[randomIndex] = correctLetter;
+          gameState.usedLetterIndices.push(keyIndex);
+          gameState.letterHintsUsed++;
+          
+          const slots = document.querySelectorAll('.answer-slot');
+          slots[randomIndex].textContent = correctLetter;
+          slots[randomIndex].classList.add('filled', 'hinted');
+          
+          const keys = document.querySelectorAll('.key');
+          keys[keyIndex].classList.add('used');
+          
+          updateHintCounter();
+          
+          if (!gameState.currentAnswer.includes('')) {
+            checkAnswer();
+          }
+        }
+      }
+    }
+
+    function updateHintCounter() {
+      const remaining = gameState.maxLetterHints - gameState.letterHintsUsed;
+      document.getElementById('hintCounter').textContent = `(${remaining} left)`;
+      
+      if (remaining === 0) {
+        document.getElementById('letterHintBtn').disabled = true;
+      } else {
+        document.getElementById('letterHintBtn').disabled = false;
+      }
+    }
+
+    function resetPuzzle() {
+      const puzzle = gameState.puzzles[gameState.currentPuzzle];
+      gameState.currentAnswer = new Array(puzzle.word.length).fill('');
+      gameState.usedLetterIndices = [];
+      gameState.gameActive = true;
+      
+      const slots = document.querySelectorAll('.answer-slot');
+      slots.forEach(slot => {
+        slot.textContent = '';
+        slot.classList.remove('filled', 'hinted');
+      });
+      
+      const keys = document.querySelectorAll('.key');
+      keys.forEach(key => {
+        key.classList.remove('used');
+      });
+      
+      document.getElementById('keyboard').style.pointerEvents = 'auto';
+      document.getElementById('successMessage').style.display = 'none';
+      document.getElementById('nextBtn').style.display = 'none';
+    }
+
+    function nextPuzzle() {
+      gameState.currentPuzzle++;
+      gameState.gameActive = true;
+      
+      if (gameState.currentPuzzle >= gameState.puzzles.length) {
+        showWinMessage();
+      } else {
+        loadPuzzle();
+      }
+    }
+
+    function showWinMessage() {
+      clearInterval(gameState.timerInterval);
+      gameState.gameActive = false;
+      
+      const message = document.getElementById('successMessage');
+      message.innerHTML = `🏆 Congratulations!<br>You completed all ${gameState.puzzles.length} ${gameState.selectedDifficulty.toUpperCase()} puzzles!<br>Final Score: <strong>${gameState.score}</strong> points`;
+      message.style.display = 'block';
+      message.style.background = 'linear-gradient(145deg, #ffd700, #ffaa00)';
+      message.style.color = '#000';
+      
+      document.getElementById('keyboard').style.display = 'none';
+      document.getElementById('nextBtn').style.display = 'none';
+    }
+  </script>
+</body>
+</html><!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VOCABURISE - CCS Professional Vocabulary</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      text-align: center;
+      color: #fff;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0d1117, #1a1a1a, #0d1117);
+      position: relative;
+      overflow-x: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      animation: backgroundShift 20s ease-in-out infinite;
+    }
+
+    @keyframes backgroundShift {
+      0%, 100% { background: linear-gradient(135deg, #0d1117, #1a1a1a, #0d1117); }
+      50% { background: linear-gradient(135deg, #1a1a1a, #0d1117, #1a1a1a); }
+    }
+
+    .bg-side {
+      position: fixed;
+      top: 0;
+      width: 120px;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .bg-left { left: 0; }
+    .bg-right { right: 0; }
+
+    .bg-side img {
+      position: absolute;
+      width: 35px;
+      opacity: 0.1;
+      transform-origin: center;
+      filter: brightness(0) invert(1);
+      animation: float 6s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(5deg); }
+    }
+
+    .content-wrapper {
+      width: 100%;
+      max-width: 1000px;
+      z-index: 1;
+      padding: 15px;
+      position: relative;
+    }
+
+    .start-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 80vh;
+      animation: fadeIn 1s ease-in;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .start-screen h1 {
+      color: #00bfff;
+      text-shadow: 2px 2px 15px rgba(0, 191, 255, 0.8);
+      margin: 20px 0;
+      font-size: 3.5em;
+      letter-spacing: 5px;
+      font-weight: bold;
+      animation: titlePulse 3s ease-in-out infinite;
+    }
+
+    @keyframes titlePulse {
+      0%, 100% { 
+        text-shadow: 2px 2px 15px rgba(0, 191, 255, 0.8);
+        transform: scale(1);
+      }
+      50% { 
+        text-shadow: 2px 2px 25px rgba(255, 191, 255, 1);
+        transform: scale(1.02);
+      }
+    }
+
+    .start-screen .subtitle {
+      color: #ffcc00;
+      font-size: 1.3em;
+      margin-bottom: 20px;
+      font-style: italic;
+    }
+
+    .instructions {
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(10px);
+      border: 2px solid rgba(0,191,255,0.3);
+      border-radius: 15px;
+      padding: 20px 30px;
+      margin: 20px auto 30px;
+      max-width: 700px;
+      text-align: left;
+    }
+
+    .instructions h3 {
+      color: #00bfff;
+      font-size: 1.4em;
+      margin-bottom: 15px;
+      text-align: center;
+    }
+
+    .instructions ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    .instructions li {
+      color: #fff;
+      font-size: 1em;
+      margin: 10px 0;
+      padding-left: 30px;
+      position: relative;
+      line-height: 1.6;
+    }
+
+    .instructions li:before {
+      content: '✓';
+      position: absolute;
+      left: 0;
+      color: #00ff88;
+      font-weight: bold;
+      font-size: 1.2em;
+    }
+
+    .difficulty-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 25px;
+      margin: 30px 0;
+      width: 100%;
+      max-width: 900px;
+    }
+
+    .difficulty-card {
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(15px);
+      border: 3px solid rgba(255,255,255,0.2);
+      border-radius: 20px;
+      padding: 35px 25px;
+      cursor: pointer;
+      transition: all 0.4s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .difficulty-card:before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(45deg, transparent, rgba(255,255,255,0.05), transparent);
+      transform: rotate(45deg);
+      transition: all 0.6s ease;
+    }
+
+    .difficulty-card:hover:before {
+      animation: shine 1s ease-in-out;
+    }
+
+    .difficulty-card:hover {
+      transform: translateY(-10px) scale(1.05);
+      box-shadow: 0 15px 40px rgba(0,0,0,0.5);
+    }
+
+    .difficulty-card.easy {
+      border-color: #00ff88;
+      background: linear-gradient(135deg, rgba(0,255,136,0.15), rgba(0,204,102,0.1));
+    }
+
+    .difficulty-card.easy:hover {
+      border-color: #00ff88;
+      box-shadow: 0 15px 40px rgba(0,255,136,0.4);
+    }
+
+    .difficulty-card.medium {
+      border-color: #ffaa00;
+      background: linear-gradient(135deg, rgba(255,170,0,0.15), rgba(204,136,0,0.1));
+    }
+
+    .difficulty-card.medium:hover {
+      border-color: #ffaa00;
+      box-shadow: 0 15px 40px rgba(255,170,0,0.4);
+    }
+
+    .difficulty-card.hard {
+      border-color: #ff5555;
+      background: linear-gradient(135deg, rgba(255,85,85,0.15), rgba(204,68,68,0.1));
+    }
+
+    .difficulty-card.hard:hover {
+      border-color: #ff5555;
+      box-shadow: 0 15px 40px rgba(255,85,85,0.4);
+    }
+
+    .difficulty-card .icon {
+      font-size: 4em;
+      margin-bottom: 15px;
+    }
+
+    .difficulty-card .title {
+      font-size: 2em;
+      font-weight: bold;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    .difficulty-card.easy .title { color: #00ff88; }
+    .difficulty-card.medium .title { color: #ffaa00; }
+    .difficulty-card.hard .title { color: #ff5555; }
+
+    .difficulty-card .description {
+      font-size: 1.1em;
+      color: #ccc;
+      margin-bottom: 15px;
+      line-height: 1.5;
+    }
+
+    .difficulty-card .word-count {
+      font-size: 1.3em;
+      font-weight: bold;
+      color: #ffd700;
+      margin-top: 10px;
+    }
+
+    .game-screen {
+      display: none;
+    }
+
+    h1 {
+      color: #00bfff;
+      text-shadow: 2px 2px 8px rgba(0, 191, 255, 0.5);
+      margin: 15px 0;
+      font-size: 2.8em;
+      letter-spacing: 3px;
+      font-weight: bold;
+      animation: titleGlow 3s ease-in-out infinite;
+    }
+
+    @keyframes titleGlow {
+      0%, 100% { text-shadow: 2px 2px 8px rgba(0, 191, 255, 0.5); }
+      50% { text-shadow: 2px 2px 15px rgba(255, 191, 255, 0.8); }
+    }
+
+    .game-info {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin: 20px 0;
+    }
+
+    .info-card {
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 15px;
+      padding: 15px;
+      transition: all 0.3s ease;
+    }
+
+    .info-card:hover {
+      background: rgba(255,255,255,0.15);
+      transform: translateY(-2px);
+    }
+
+    .score-info {
+      color: #ffd700;
+      font-size: 1.3em;
+      font-weight: bold;
+      text-shadow: 1px 1px 4px rgba(255, 215, 0, 0.5);
+    }
+
+    .level-info {
+      color: #00ff88;
+      font-size: 1.2em;
+      font-weight: bold;
+    }
+
+    .difficulty-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 8px;
+      font-size: 0.85em;
+      font-weight: bold;
+      margin-left: 8px;
+    }
+
+    .difficulty-easy {
+      background: linear-gradient(145deg, #00ff88, #00cc66);
+      color: #000;
+    }
+
+    .difficulty-medium {
+      background: linear-gradient(145deg, #ffaa00, #cc8800);
+      color: #000;
+    }
+
+    .difficulty-hard {
+      background: linear-gradient(145deg, #ff5555, #cc4444);
+      color: #fff;
+    }
+
+    .timer {
+      color: #ff6b6b;
+      font-size: 1.4em;
+      font-weight: bold;
+      padding: 12px 20px;
+      background: rgba(255,107,107,0.2);
+      border-radius: 12px;
+      border: 2px solid #ff6b6b;
+      transition: all 0.3s ease;
+    }
+
+    .timer.warning {
+      animation: pulse-red 1s infinite;
+      color: #ff3333;
+      border-color: #ff3333;
+      background: rgba(255,51,51,0.3);
+    }
+
+    @keyframes pulse-red {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+
+    .progress-container {
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 15px;
+      padding: 20px;
+      margin: 20px 0;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+
+    .progress-title {
+      color: #00bfff;
+      font-size: 1.2em;
+      font-weight: bold;
+    }
+
+    .progress-stats {
+      color: #ffcc00;
+      font-size: 1.1em;
+      font-weight: bold;
+    }
+
+    .progress-bar-container {
+      width: 100%;
+      height: 30px;
+      background: rgba(0,0,0,0.3);
+      border-radius: 15px;
+      overflow: hidden;
+      position: relative;
+      border: 2px solid rgba(255,255,255,0.2);
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #00ff88, #00bfff, #ffaa00);
+      border-radius: 13px;
+      transition: width 0.5s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill:before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+      animation: progress-shine 2s infinite;
+    }
+
+    @keyframes progress-shine {
+      0% { left: -100%; }
+      100% { left: 200%; }
+    }
+
+    .progress-trophies {
+      display: flex;
+      justify-content: space-around;
+      margin-top: 15px;
+      gap: 10px;
+    }
+
+    .trophy-item {
+      text-align: center;
+      flex: 1;
+    }
+
+    .trophy-icon {
+      font-size: 2.5em;
+      filter: grayscale(100%) opacity(0.3);
+      transition: all 0.5s ease;
+    }
+
+    .trophy-icon.earned {
+      filter: grayscale(0%) opacity(1);
+      animation: trophy-bounce 0.6s ease;
+    }
+
+    @keyframes trophy-bounce {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.3) rotate(10deg); }
+    }
+
+    .trophy-label {
+      font-size: 0.9em;
+      color: #999;
+      margin-top: 5px;
+    }
+
+    .trophy-label.earned {
+      color: #ffd700;
+      font-weight: bold;
+    }
+
+    .trophy-popup {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: linear-gradient(145deg, #ffd700, #ffaa00);
+      color: #000;
+      padding: 30px 40px;
+      border-radius: 20px;
+      font-size: 1.8em;
+      font-weight: bold;
+      z-index: 1001;
+      text-align: center;
+      animation: trophyPopupAnimation 3s ease-in-out forwards;
+      box-shadow: 0 15px 50px rgba(255,215,0,0.6);
+      border: 3px solid #fff;
+    }
+
+    .trophy-popup-icon {
+      font-size: 3em;
+      display: block;
+      margin-bottom: 10px;
+      animation: trophy-spin 1s ease-in-out;
+    }
+
+    @keyframes trophy-spin {
+      0% { transform: rotateY(0deg) scale(0); }
+      50% { transform: rotateY(360deg) scale(1.2); }
+      100% { transform: rotateY(720deg) scale(1); }
+    }
+
+    @keyframes trophyPopupAnimation {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.5);
+      }
+10% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1.1);
+      }
+      15% {
+        transform: translate(-50%, -50%) scale(1);
+      }
+      85% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.8);
+      }
+    }
+
+    .hint-section {
+      background: rgba(255,255,255,0.08);
+      backdrop-filter: blur(8px);
+      padding: 12px 25px;
+      border-radius: 12px;
+      margin: 20px 0;
+      font-style: italic;
+      color: #ffcc00;
+      border: 1px solid rgba(255,204,0,0.3);
+      min-height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 220px);
+      gap: 15px;
+      justify-content: center;
+      margin: 25px 0;
+    }
+
+    .image-container {
+      position: relative;
+      width: 220px;
+      height: 220px;
+      border-radius: 15px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #333, #555, #333);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 4.5em;
+      transition: all 0.4s ease;
+      cursor: pointer;
+      border: 2px solid rgba(255,255,255,0.1);
+      box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+    }
+
+    .image-container:hover {
+      transform: scale(1.08) rotateY(5deg);
+      box-shadow: 0 12px 35px rgba(0,191,255,0.3);
+      border-color: rgba(0,191,255,0.5);
+    }
+
+    .image-label {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.9), rgba(0,0,0,0.7));
+      color: white;
+      padding: 10px;
+      font-size: 13px;
+      font-weight: bold;
+      letter-spacing: 0.5px;
+    }
+
+    .answer {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin: 30px 0;
+      flex-wrap: wrap;
+    }
+
+    .answer-slot {
+      width: 55px;
+      height: 55px;
+      border-bottom: 4px solid #fff;
+      font-size: 32px;
+      text-align: center;
+      font-weight: bold;
+      color: #ff5555;
+      background: rgba(255,255,255,0.05);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border-radius: 8px 8px 0 0;
+      position: relative;
+      backdrop-filter: blur(5px);
+    }
+
+    .answer-slot:hover {
+      background: rgba(255,255,255,0.15);
+      transform: translateY(-3px);
+      box-shadow: 0 5px 15px rgba(255,255,255,0.2);
+    }
+
+    .answer-slot.filled {
+      color: #00ff88;
+      border-color: #00ff88;
+      background: rgba(0,255,136,0.1);
+      transform: scale(1.05);
+    }
+
+    .answer-slot.hinted {
+      color: #ffd700;
+      border-color: #ffd700;
+      background: rgba(255,215,0,0.15);
+      animation: hint-glow 2s ease-in-out infinite;
+    }
+
+    @keyframes hint-glow {
+      0%, 100% { box-shadow: 0 0 5px rgba(255,215,0,0.5); }
+      50% { box-shadow: 0 0 20px rgba(255,215,0,0.8); }
+    }
+    .keyboard {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin: 25px auto;
+      max-width: 600px;
+    }
+
+    .key {
+      font-size: 22px;
+      font-weight: bold;
+      padding: 15px 20px;
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      color: white;
+      background: linear-gradient(145deg, #ff5555, #cc4444);
+      box-shadow: 0 4px 15px rgba(255,85,85,0.3);
+      transition: all 0.2s ease;
+      min-width: 50px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .key:before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+      transform: rotate(45deg);
+      transition: all 0.3s ease;
+    }
+
+    .key:hover:not(.used):not(:disabled):before {
+      animation: shine 0.6s ease-in-out;
+    }
+
+    @keyframes shine {
+      0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+      100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+    }
+
+    .key:hover:not(.used):not(:disabled) {
+      transform: scale(1.1) translateY(-2px);
+      box-shadow: 0 6px 20px rgba(255,85,85,0.4);
+    }
+
+    .key:active:not(.used):not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    .key.used {
+      background: linear-gradient(145deg, #666, #444);
+      cursor: not-allowed;
+      opacity: 0.4;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+    }
+
+    .controls {
+      margin: 25px 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .btn {
+      background: linear-gradient(145deg, #00bfff, #0088cc);
+      color: white;
+      border: none;
+      padding: 14px 28px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 5px 15px rgba(0,191,255,0.3);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn:before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      background: rgba(255,255,255,0.2);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      transition: all 0.3s ease;
+    }
+
+    .btn:hover:not(:disabled):before {
+      width: 100%;
+      height: 100%;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 25px rgba(0,191,255,0.4);
+    }
+
+    .btn:disabled {
+      background: linear-gradient(145deg, #666, #444);
+      cursor: not-allowed;
+      opacity: 0.5;
+      transform: none;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+    }
+
+    .letter-hint-btn {
+      background: linear-gradient(145deg, #ffaa00, #cc8800);
+      box-shadow: 0 5px 15px rgba(255,170,0,0.3);
+    }
+
+    .letter-hint-btn:hover:not(:disabled) {
+      box-shadow: 0 8px 25px rgba(255,170,0,0.4);
+    }
+
+    .hint-counter {
+      color: #ffcc00;
+      font-size: 0.85em;
+      margin-left: 8px;
+      font-weight: normal;
+    }
+
+    .success-message {
+      background: linear-gradient(145deg, #00ff88, #00cc66);
+      color: white;
+      padding: 20px 35px;
+      border-radius: 15px;
+      margin: 25px 0;
+      font-size: 1.3em;
+      font-weight: bold;
+      animation: success-pulse 2s ease-in-out infinite;
+      box-shadow: 0 10px 30px rgba(0,255,136,0.3);
+      border: 2px solid rgba(0,255,136,0.5);
+    }
+
+    @keyframes success-pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.02); }
+    }
+
+    .points-popup {
+      position: fixed;
+      top: 20%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: linear-gradient(145deg, #ffd700, #ffaa00);
+      color: #000;
+      padding: 15px 25px;
+      border-radius: 25px;
+      font-size: 1.5em;
+      font-weight: bold;
+      z-index: 1000;
+      animation: pointsAnimation 2s ease-in-out forwards;
+      box-shadow: 0 10px 30px rgba(255,215,0,0.5);
+    }
+
+    @keyframes pointsAnimation {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.5);
+      }
+      20% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1.2);
+      }
+      80% {
+        opacity: 1;
+        transform: translate(-50%, -80%) scale(1);
+      }
+100% {
+        opacity: 0;
+        transform: translate(-50%, -100%) scale(0.8);
+      }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px) rotate(-1deg); }
+      75% { transform: translateX(8px) rotate(1deg); }
+    }
+
+    .back-btn {
+      background: linear-gradient(145deg, #666, #444);
+      box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    }
+
+    .back-btn:hover {
+      background: linear-gradient(145deg, #777, #555);
+      box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+    }
+
+    @media (max-width: 768px) {
+      .content-wrapper { padding: 10px; }
+      .start-screen h1 { font-size: 2.5em; }
+      .difficulty-container { grid-template-columns: 1fr; }
+      h1 { font-size: 2.2em; }
+      .grid { grid-template-columns: repeat(2, 180px); gap: 12px; }
+      .image-container { width: 180px; height: 180px; font-size: 3.5em; }
+      .answer-slot { width: 45px; height: 45px; font-size: 26px; }
+      .game-info { grid-template-columns: 1fr; gap: 10px; }
+      .controls { gap: 8px; }
+      .btn { padding: 12px 20px; font-size: 14px; }
+      .keyboard { max-width: 100%; gap: 8px; }
+      .key { font-size: 18px; padding: 12px 16px; min-width: 40px; }
+    }
+
+    @media (max-width: 480px) {
+      .grid { grid-template-columns: repeat(2, 150px); }
+      .image-container { width: 150px; height: 150px; font-size: 3em; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg-side bg-left" id="leftBg"></div>
+  <div class="bg-side bg-right" id="rightBg"></div>
+
+  <div class="content-wrapper">
+    <div class="start-screen" id="startScreen">
+      <h1>🎯 VOCABURISE 🎯</h1>
+      <p class="subtitle">Master Your CCS Professional Vocabulary</p>
+      
+      <div class="instructions">
+        <h3>📖 How to Play</h3>
+        <ul>
+          <li>Look at the 4 emoji clues and labels to guess the word</li>
+          <li>Tap letters from the keyboard to fill in your answer</li>
+          <li>Click answer slots to remove letters and try again</li>
+          <li>Use the 💡 Hint button to see the word definition</li>
+          <li>Use 🔤 Letter Hint (2 per puzzle) to reveal a correct letter</li>
+          <li>Complete puzzles before time runs out to earn trophies!</li>
+        </ul>
+      </div>
+      
+      <div class="difficulty-container">
+        <div class="difficulty-card easy" onclick="startGame('easy')">
+          <div class="icon">🌱</div>
+          <div class="title">Easy</div>
+          <div class="description">Perfect for beginners<br>4-5 letter words</div>
+          <div class="word-count">21 Words</div>
+        </div>
+
+        <div class="difficulty-card medium" onclick="startGame('medium')">
+          <div class="icon">⚡</div>
+          <div class="title">Medium</div>
+          <div class="description">Challenge yourself<br>6-7 letter words</div>
+          <div class="word-count">33 Words</div>
+        </div>
+
+        <div class="difficulty-card hard" onclick="startGame('hard')">
+          <div class="icon">🔥</div>
+          <div class="title">Hard</div>
+          <div class="description">For vocabulary masters<br>8-9 letter words</div>
+          <div class="word-count">46 Words</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="game-screen" id="gameScreen">
+      <h1>VOCABURISE 🎯</h1>
+      
+      <div class="game-info">
+        <div class="info-card score-info">
+          💰 Score: <span id="scoreValue">0</span>
+        </div>
+        <div class="info-card level-info">
+          🏆 Level: <span id="levelValue">1</span> / <span id="totalLevels">0</span>
+          <span class="difficulty-badge" id="difficultyBadge">EASY</span>
+        </div>
+        <div class="info-card timer" id="timer">
+          ⏰ Time: 02:00
+        </div>
+      </div>
+
+      <div class="progress-container">
+        <div class="progress-header">
+          <span class="progress-title">📊 Progress</span>
+          <span class="progress-stats"><span id="completedCount">0</span> / <span id="totalCount">0</span> completed</span>
+        </div>
+        <div class="progress-bar-container">
+          <div class="progress-bar-fill" id="progressBar" style="width: 0%"></div>
+        </div>
+        <div class="progress-trophies">
+          <div class="trophy-item">
+            <div class="trophy-icon" id="trophy25">🥉</div>
+            <div class="trophy-label" id="trophy25Label">25%</div>
+          </div>
+          <div class="trophy-item">
+            <div class="trophy-icon" id="trophy50">🥈</div>
+            <div class="trophy-label" id="trophy50Label">50%</div>
+          </div>
+          <div class="trophy-item">
+            <div class="trophy-icon" id="trophy75">🥇</div>
+            <div class="trophy-label" id="trophy75Label">75%</div>
+          </div>
+          <div class="trophy-item">
+            <div class="trophy-icon" id="trophy100">🏆</div>
+            <div class="trophy-label" id="trophy100Label">100%</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hint-section" id="hint">
+        Click 💡 Hint to reveal the definition!
+      </div>
+      
+      <div class="grid" id="imageGrid"></div>
+      <div class="answer" id="answer"></div>
+      <div class="keyboard" id="keyboard"></div>
+      
+      <div class="controls">
+        <button class="btn back-btn" onclick="backToStart()">🏠 Menu</button>
+        <button class="btn" onclick="showHint()">💡 Hint</button>
+        <button class="btn letter-hint-btn" onclick="showLetterHint()" id="letterHintBtn">
+          🔤 Letter Hint <span class="hint-counter" id="hintCounter">(2 left)</span>
+        </button>
+        <button class="btn" onclick="resetPuzzle()">🔄 Reset</button>
+        <button class="btn" onclick="nextPuzzle()" id="nextBtn" style="display:none;">➡️ Next</button>
+      </div>
+      
+      <div id="successMessage" style="display:none;"></div>
+    </div>
+  </div>
+
+  <script>
+    const icons = [
+      'https://cdn-icons-png.flaticon.com/512/1041/1041916.png',
+      'https://cdn-icons-png.flaticon.com/512/159/159832.png',
+      'https://cdn-icons-png.flaticon.com/512/2462/2462719.png',
+      'https://cdn-icons-png.flaticon.com/512/2922/2922510.png',
+    ];
+
+    function createSideIcons(containerId) {
+      const container = document.getElementById(containerId);
+      const fragment = document.createDocumentFragment();
+      
+      for (let i = 0; i < 15; i++) {
+        const img = document.createElement('img');
+        img.src = icons[Math.floor(Math.random() * icons.length)];
+        img.style.top = Math.random() * 100 + '%';
+        img.style.left = Math.random() * 100 + '%';
+        img.style.transform = `rotate(${Math.random() * 360}deg) scale(${0.6 + Math.random() * 0.4})`;
+        img.style.animationDelay = Math.random() * 6 + 's';
+        img.loading = 'lazy';
+        fragment.appendChild(img);
+      }
+      container.appendChild(fragment);
+    }
+
+    createSideIcons('leftBg');
+    createSideIcons('rightBg');
+
+    const allPuzzles = [
+// EASY (4-5 letters) - 21 words
+      { word: 'ABIDE', difficulty: 'easy', clues: ['⏳', '📋', '🏠', '✅'], labels: ['Wait', 'Follow', 'Stay', 'Comply'], hint: 'To accept or follow rules; to remain or stay' },
+      { word: 'ADLIB', difficulty: 'easy', clues: ['🎭', '🎤', '💭', '🎪'], labels: ['Improvise', 'Perform', 'Spontaneous', 'Act'], hint: 'To improvise or speak without preparation' },
+      { word: 'BRAG', difficulty: 'easy', clues: ['🗣️', '💪', '🏆', '😎'], labels: ['Boast', 'Show off', 'Winner', 'Pride'], hint: 'To boast about achievements or possessions' },
+      { word: 'BUNK', difficulty: 'easy', clues: ['🛏️', '❌', '🗑️', '🤥'], labels: ['Bed', 'False', 'Nonsense', 'Lies'], hint: 'Nonsense or a sleeping berth' },
+      { word: 'CEASE', difficulty: 'easy', clues: ['🛑', '❌', '⏹️', '🚫'], labels: ['Stop', 'End', 'Halt', 'Quit'], hint: 'To bring or come to an end; to stop' },
+      { word: 'EDIBLE', difficulty: 'easy', clues: ['🍎', '🍽️', '✅', '👄'], labels: ['Food', 'Eat', 'Safe', 'Consume'], hint: 'Suitable or safe for eating' },
+      { word: 'ENNUI', difficulty: 'easy', clues: ['😴', '💤', '😑', '⏰'], labels: ['Bored', 'Tired', 'Dull', 'Weary'], hint: 'A feeling of listlessness and dissatisfaction' },
+      { word: 'GOAL', difficulty: 'easy', clues: ['🎯', '🏁', '⚽', '🎖️'], labels: ['Target', 'Finish', 'Score', 'Achievement'], hint: 'An aim or desired result' },
+      { word: 'GRACE', difficulty: 'easy', clues: ['💃', '🙏', '✨', '😇'], labels: ['Elegance', 'Blessing', 'Beauty', 'Kindness'], hint: 'Elegance or divine favor' },
+      { word: 'JAUNT', difficulty: 'easy', clues: ['🚗', '🗺️', '🌄', '✈️'], labels: ['Trip', 'Journey', 'Travel', 'Excursion'], hint: 'A short journey for pleasure' },
+      { word: 'JIBE', difficulty: 'easy', clues: ['😏', '🤔', '✅', '🤝'], labels: ['Tease', 'Match', 'Agree', 'Align'], hint: 'To be in accordance or to make a mocking remark' },
+      { word: 'LOAD', difficulty: 'easy', clues: ['📦', '🏋️', '💼', '⬆️'], labels: ['Package', 'Weight', 'Carry', 'Upload'], hint: 'A weight or burden to be carried' },
+      { word: 'LOGIC', difficulty: 'easy', clues: ['🧠', '🔍', '✓', '💡'], labels: ['Reasoning', 'Think', 'Correct', 'Smart'], hint: 'Reasoning conducted according to strict principles' },
+      { word: 'LOOP', difficulty: 'easy', clues: ['🔄', '⭕', '🔁', '∞'], labels: ['Circle', 'Round', 'Repeat', 'Endless'], hint: 'A structure that repeats or forms a circle' },
+      { word: 'NIMBLE', difficulty: 'easy', clues: ['🤸', '⚡', '🦊', '👟'], labels: ['Agile', 'Quick', 'Swift', 'Fast'], hint: 'Quick and light in movement or action' },
+      { word: 'NOVEL', difficulty: 'easy', clues: ['📚', '✨', '🆕', '💡'], labels: ['Book', 'New', 'Fresh', 'Original'], hint: 'New and original; also a book' },
+      { word: 'QUEUE', difficulty: 'easy', clues: ['👥', '⏳', '📋', '➡️'], labels: ['Line', 'Wait', 'List', 'Order'], hint: 'A line of people or things waiting their turn' },
+      { word: 'TASK', difficulty: 'easy', clues: ['📝', '✅', '💼', '🎯'], labels: ['Job', 'Done', 'Work', 'Goal'], hint: 'A piece of work to be done or undertaken' },
+      { word: 'USER', difficulty: 'easy', clues: ['👤', '💻', '🖱️', '📱'], labels: ['Person', 'Computer', 'Click', 'Device'], hint: 'A person who uses a product or service' },
+      { word: 'VOICE', difficulty: 'easy', clues: ['🗣️', '🎤', '📢', '👄'], labels: ['Speak', 'Mic', 'Sound', 'Talk'], hint: 'Sound produced by speaking or singing' },
+      { word: 'WEB', difficulty: 'easy', clues: ['🌐', '🕸️', '💻', '🔗'], labels: ['Internet', 'Spider', 'Online', 'Link'], hint: 'The World Wide Web or a spider\'s creation' },
+
+      // MEDIUM (6-7 letters) - 33 words
+      { word: 'ABRADE', difficulty: 'medium', clues: ['🔨', '😣', '🩹', '⚙️'], labels: ['Scrape', 'Hurt', 'Wound', 'Wear'], hint: 'To scrape or wear away by friction' },
+      { word: 'ACCENT', difficulty: 'medium', clues: ['🗣️', '🌍', '🎭', '🔊'], labels: ['Speech', 'Region', 'Emphasis', 'Tone'], hint: 'A distinctive way of pronunciation' },
+      { word: 'BENEFIT', difficulty: 'medium', clues: ['✅', '💰', '👍', '🎁'], labels: ['Advantage', 'Profit', 'Good', 'Gain'], hint: 'An advantage or profit gained from something' },
+      { word: 'BINMAN', difficulty: 'medium', clues: ['🗑️', '🚛', '👷', '♻️'], labels: ['Trash', 'Truck', 'Worker', 'Recycle'], hint: 'A person who collects refuse' },
+      { word: 'BURNISH', difficulty: 'medium', clues: ['✨', '🔨', '💎', '🪙'], labels: ['Polish', 'Shine', 'Enhance', 'Improve'], hint: 'To polish by rubbing' },
+      { word: 'CALLOW', difficulty: 'medium', clues: ['👶', '🆕', '🌱', '😊'], labels: ['Young', 'Inexperienced', 'Immature', 'Naive'], hint: 'Young and inexperienced' },
+      { word: 'CAPRICE', difficulty: 'medium', clues: ['🎭', '💭', '🌪️', '🎲'], labels: ['Whim', 'Impulse', 'Change', 'Random'], hint: 'A sudden and unaccountable change of mood' },
+      { word: 'FAMINE', difficulty: 'medium', clues: ['🍽️', '😢', '💀', '🌾'], labels: ['Hunger', 'Sad', 'Death', 'Crop'], hint: 'Extreme scarcity of food' },
+      { word: 'FIASCO', difficulty: 'medium', clues: ['💥', '❌', '😱', '🔥'], labels: ['Disaster', 'Fail', 'Chaos', 'Mess'], hint: 'A complete failure or disaster' },
+      { word: 'HANDLE', difficulty: 'medium', clues: ['🚪', '👋', '⚙️', '🤲'], labels: ['Door', 'Grip', 'Manage', 'Hold'], hint: 'To manage or the part used to hold something' },
+      { word: 'HOTLINE', difficulty: 'medium', clues: ['📞', '🚨', '💬', '🆘'], labels: ['Phone', 'Emergency', 'Call', 'Help'], hint: 'A direct telephone line for urgent matters' },
+      { word: 'INBOUND', difficulty: 'medium', clues: ['📞', '⬇️', '📥', '👋'], labels: ['Incoming', 'Arrive', 'Receive', 'Enter'], hint: 'Traveling toward a place' },
+      { word: 'JARGON', difficulty: 'medium', clues: ['🗣️', '💼', '🤔', '📚'], labels: ['Language', 'Business', 'Technical', 'Terms'], hint: 'Special words used by a profession' },
+      { word: 'KINDLE', difficulty: 'medium', clues: ['🔥', '💡', '📖', '✨'], labels: ['Ignite', 'Inspire', 'Device', 'Start'], hint: 'To start a fire or arouse emotion' },
+      { word: 'KINDRED', difficulty: 'medium', clues: ['👨‍👩‍👧', '🤝', '💕', '🔗'], labels: ['Family', 'Similar', 'Love', 'Related'], hint: 'Related by blood or having similar character' },
+      { word: 'KNAVE', difficulty: 'medium', clues: ['🃏', '😈', '🎭', '👎'], labels: ['Card', 'Villain', 'Rogue', 'Dishonest'], hint: 'A dishonest or unscrupulous person' },
+      { word: 'LIBRARY', difficulty: 'medium', clues: ['📚', '🏛️', '📖', '🤫'], labels: ['Books', 'Building', 'Read', 'Quiet'], hint: 'A collection of books or resources' },
+      { word: 'MEMORY', difficulty: 'medium', clues: ['🧠', '💭', '💾', '⏮️'], labels: ['Brain', 'Remember', 'Storage', 'Past'], hint: 'The ability to remember or computer storage' },
+      { word: 'MODULE', difficulty: 'medium', clues: ['📦', '🧩', '⚙️', '🔧'], labels: ['Unit', 'Component', 'Part', 'Section'], hint: 'A self-contained unit or component' },
+      { word: 'NOTABLE', difficulty: 'medium', clues: ['⭐', '🏆', '👑', '💡'], labels: ['Famous', 'Important', 'Special', 'Remarkable'], hint: 'Worthy of attention or remarkable' },
+      { word: 'NURTURE', difficulty: 'medium', clues: ['👶', '🌱', '💕', '📈'], labels: ['Baby', 'Grow', 'Care', 'Develop'], hint: 'To care for and encourage growth' },
+      { word: 'OMINOUS', difficulty: 'medium', clues: ['☁️', '😰', '⚠️', '🌩️'], labels: ['Dark', 'Scary', 'Warning', 'Threatening'], hint: 'Giving the impression something bad will happen' },
+      { word: 'OPULENT', difficulty: 'medium', clues: ['💎', '👑', '🏰', '💰'], labels: ['Luxury', 'Wealthy', 'Palace', 'Rich'], hint: 'Ostentatiously rich and luxurious' },
+      { word: 'QUALITY', difficulty: 'medium', clues: ['⭐', '✅', '💯', '🏆'], labels: ['Excellence', 'Good', 'Perfect', 'Standard'], hint: 'The standard of something as measured against others' },
+      { word: 'QUOTA', difficulty: 'medium', clues: ['📊', '🎯', '💯', '📈'], labels: ['Target', 'Goal', 'Limit', 'Amount'], hint: 'A limited quantity that is officially allowed' },
+      { word: 'REQUEST', difficulty: 'medium', clues: ['🙏', '📝', '❓', '🤝'], labels: ['Ask', 'Form', 'Question', 'Polite'], hint: 'An act of asking politely for something' },
+      { word: 'REPORT', difficulty: 'medium', clues: ['📄', '📊', '✍️', '💼'], labels: ['Document', 'Data', 'Write', 'Business'], hint: 'A detailed account or statement' },
+      { word: 'REVIEW', difficulty: 'medium', clues: ['⭐', '📝', '👀', '🔍'], labels: ['Rating', 'Feedback', 'Examine', 'Check'], hint: 'A formal assessment or examination' },
+      { word: 'SUPPORT', difficulty: 'medium', clues: ['🤝', '💪', '🆘', '📞'], labels: ['Help', 'Assist', 'Aid', 'Service'], hint: 'To give assistance or hold up' },
+      { word: 'UPGRADE', difficulty: 'medium', clues: ['⬆️', '✨', '🆕', '💻'], labels: ['Improve', 'Better', 'New', 'Update'], hint: 'To raise to a higher standard or version' },
+      { word: 'UTILITY', difficulty: 'medium', clues: ['⚡', '🔧', '💡', '🚰'], labels: ['Power', 'Tool', 'Service', 'Water'], hint: 'The state of being useful or a public service' },
+      { word: 'VERSION', difficulty: 'medium', clues: ['🔢', '📝', '🆕', '💻'], labels: ['Number', 'Edition', 'Update', 'Release'], hint: 'A particular form of something' },
+      { word: 'WEBSITE', difficulty: 'medium', clues: ['🌐', '💻', '🔗', '📱'], labels: ['Internet', 'Online', 'Link', 'Page'], hint: 'A location on the World Wide Web' },
+
+      // HARD (8-9 letters) - 46 words
+      { word: 'AGGRAVATE', difficulty: 'hard', clues: ['😤', '🔥', '😠', '💢'], labels: ['Annoy', 'Anger', 'Mad', 'Irritate'], hint: 'To make a problem worse or annoy someone' },
+      { word: 'CHARLATAN', difficulty: 'hard', clues: ['🎭', '🤥', '💰', '🎪'], labels: ['Fake', 'Liar', 'Fraud', 'Deceiver'], hint: 'A person falsely claiming special knowledge' },
+      { word: 'CHASTISE', difficulty: 'hard', clues: ['😠', '✋', '📢', '⚖️'], labels: ['Scold', 'Punish', 'Rebuke', 'Discipline'], hint: 'To rebuke or reprimand severely' },
+      { word: 'DAUNTLESS', difficulty: 'hard', clues: ['🦁', '💪', '⚔️', '🛡️'], labels: ['Brave', 'Strong', 'Fearless', 'Bold'], hint: 'Showing fearlessness and determination' },
+      { word: 'DEFIANCE', difficulty: 'hard', clues: ['✊', '🚫', '😤', '⚡'], labels: ['Resist', 'Refuse', 'Rebel', 'Challenge'], hint: 'Open resistance or bold disobedience' },
+      { word: 'DESCENDANT', difficulty: 'hard', clues: ['👶', '🧬', '👨‍👩‍👧', '🌳'], labels: ['Child', 'DNA', 'Family', 'Lineage'], hint: 'A person descended from an ancestor' },
+      { word: 'DETRIMENTAL', difficulty: 'hard', clues: ['❌', '💀', '⚠️', '👎'], labels: ['Harmful', 'Dangerous', 'Warning', 'Bad'], hint: 'Tending to cause harm or damage' },
+      { word: 'DISSEMINATE', difficulty: 'hard', clues: ['📢', '🌍', '📡', '📰'], labels: ['Spread', 'Broadcast', 'Share', 'Distribute'], hint: 'To spread information widely' },
+      { word: 'EGOTISTICAL', difficulty: 'hard', clues: ['😎', '🪞', '👑', '💯'], labels: ['Arrogant', 'Mirror', 'Self', 'Vain'], hint: 'Excessively conceited or self-absorbed' },
+      { word: 'ELOQUENT', difficulty: 'hard', clues: ['🗣️', '✨', '🎭', '📖'], labels: ['Speak', 'Fluent', 'Persuasive', 'Articulate'], hint: 'Fluent and persuasive in speaking' },
+      { word: 'EMBODY', difficulty: 'hard', clues: ['🎯', '💡', '🎭', '✨'], labels: ['Represent', 'Personify', 'Express', 'Show'], hint: 'To give tangible form to an idea' },
+      { word: 'FABRICATE', difficulty: 'hard', clues: ['🔨', '🤥', '✂️', '🏭'], labels: ['Make', 'Lie', 'Create', 'Factory'], hint: 'To invent or manufacture something' },
+      { word: 'FALLACY', difficulty: 'hard', clues: ['❌', '🤔', '💭', '🚫'], labels: ['Wrong', 'Error', 'False', 'Mistaken'], hint: 'A mistaken belief based on unsound argument' },
+      { word: 'FASTIDIOUS', difficulty: 'hard', clues: ['🧹', '✨', '🔍', '👔'], labels: ['Clean', 'Perfect', 'Detail', 'Neat'], hint: 'Very attentive to detail and accuracy' },
+      { word: 'GREETING', difficulty: 'hard', clues: ['👋', '😊', '🤝', '💬'], labels: ['Hello', 'Welcome', 'Handshake', 'Message'], hint: 'A polite word or sign of welcome' },
+      { word: 'GRIEVANCE', difficulty: 'hard', clues: ['😠', '📢', '⚖️', '📝'], labels: ['Complaint', 'Protest', 'Justice', 'Issue'], hint: 'A real or imagined cause for complaint' },
+      { word: 'GUIDELINE', difficulty: 'hard', clues: ['📋', '➡️', '📏', '✅'], labels: ['Rule', 'Direction', 'Standard', 'Policy'], hint: 'A general rule or piece of advice' },
+      { word: 'INCIDENT', difficulty: 'hard', clues: ['⚠️', '📋', '🚨', '💻'], labels: ['Event', 'Report', 'Alert', 'Problem'], hint: 'An event or occurrence, especially problematic' },
+      { word: 'INTEGRATE', difficulty: 'hard', clues: ['🔗', '🤝', '⚙️', '🧩'], labels: ['Connect', 'Combine', 'Merge', 'Unite'], hint: 'To combine parts into a whole' },
+      { word: 'INVENTORY', difficulty: 'hard', clues: ['📦', '📋', '🏪', '🔢'], labels: ['Stock', 'List', 'Store', 'Count'], hint: 'A complete list of items or goods' },
+      { word: 'JEOPARDIZE', difficulty: 'hard', clues: ['⚠️', '😰', '💀', '🎲'], labels: ['Risk', 'Danger', 'Threaten', 'Gamble'], hint: 'To put something at risk of harm' },
+      { word: 'JUSTIFY', difficulty: 'hard', clues: ['✅', '📝', '⚖️', '💭'], labels: ['Explain', 'Reason', 'Balance', 'Defend'], hint: 'To show something to be right or reasonable' },
+      { word: 'KILLJOY', difficulty: 'hard', clues: ['😒', '🎉', '😑', '⛔'], labels: ['Boring', 'Party', 'Negative', 'Stop'], hint: 'A person who spoils others\' enjoyment' },
+      { word: 'KLEPTOMANIAC', difficulty: 'hard', clues: ['🕵️', '💰', '👜', '🏪'], labels: ['Thief', 'Money', 'Steal', 'Store'], hint: 'A person with an irresistible urge to steal' },
+      { word: 'LATENCY', difficulty: 'hard', clues: ['⏱️', '⏳', '💻', '🐌'], labels: ['Delay', 'Wait', 'Computer', 'Slow'], hint: 'A delay before data transfer begins' },
+      { word: 'MIDDLEWARE', difficulty: 'hard', clues: ['💻', '🔗', '⚙️', '🖥️'], labels: ['Software', 'Connect', 'System', 'Server'], hint: 'Software that connects different applications' },
+      { word: 'NAVIGATE', difficulty: 'hard', clues: ['🗺️', '🧭', '🚢', '🔍'], labels: ['Map', 'Compass', 'Steer', 'Find'], hint: 'To plan and direct a route or course' },
+      { word: 'OBFUSCATE', difficulty: 'hard', clues: ['🌫️', '🤔', '❓', '🎭'], labels: ['Confuse', 'Unclear', 'Puzzle', 'Hide'], hint: 'To render unclear or unintelligible' },
+      { word: 'OBSOLETE', difficulty: 'hard', clues: ['📼', '⏰', '🗑️', '🦕'], labels: ['Old', 'Outdated', 'Trash', 'Ancient'], hint: 'No longer produced or used; outdated' },
+      { word: 'OSTRACIZE', difficulty: 'hard', clues: ['🚪', '😢', '🚫', '👥'], labels: ['Exclude', 'Sad', 'Reject', 'Outcast'], hint: 'To exclude from a society or group' },
+      { word: 'PACIFIST', difficulty: 'hard', clues: ['☮️', '🕊️', '❌', '🤝'], labels: ['Peace', 'Dove', 'Anti-war', 'Harmony'], hint: 'A person who believes in peace, not war' },
+      { word: 'PARADIGM', difficulty: 'hard', clues: ['💡', '🔄', '📊', '🧠'], labels: ['Model', 'Change', 'Framework', 'Pattern'], hint: 'A typical example or pattern of something' },
+      { word: 'PATRIOTISM', difficulty: 'hard', clues: ['🇺🇸', '❤️', '🎖️', '🗽'], labels: ['Country', 'Love', 'Pride', 'Nation'], hint: 'Devotion to and support for one\'s country' },
+      { word: 'PEDAGOGY', difficulty: 'hard', clues: ['📚', '👨‍🏫', '🎓', '✏️'], labels: ['Education', 'Teacher', 'Learn', 'Method'], hint: 'The method and practice of teaching' },
+      { word: 'PRAGMATIC', difficulty: 'hard', clues: ['💼', '✅', '🎯', '⚙️'], labels: ['Practical', 'Realistic', 'Effective', 'Sensible'], hint: 'Dealing with things practically' },
+      { word: 'RESOLUTION', difficulty: 'hard', clues: ['✅', '🎯', '📺', '💪'], labels: ['Solution', 'Goal', 'Quality', 'Determination'], hint: 'A firm decision or the quality of an image' },
+      { word: 'RESPONSE', difficulty: 'hard', clues: ['💬', '↩️', '✉️', '📞'], labels: ['Reply', 'Answer', 'Message', 'Callback'], hint: 'A reply or reaction to something' },
+      { word: 'SCALABILITY', difficulty: 'hard', clues: ['📈', '💻', '⬆️', '🔧'], labels: ['Growth', 'System', 'Expand', 'Capacity'], hint: 'The capacity to be changed in size or scale' },
+      { word: 'SECURITY', difficulty: 'hard', clues: ['🔒', '🛡️', '👮', '🔐'], labels: ['Lock', 'Protection', 'Guard', 'Safe'], hint: 'The state of being free from danger' },
+      { word: 'SOFTWARE', difficulty: 'hard', clues: ['💻', '📱', '⚙️', '🖥️'], labels: ['Program', 'App', 'Code', 'Computer'], hint: 'Programs used to operate computers' },
+      { word: 'SOLUTION', difficulty: 'hard', clues: ['✅', '💡', '🔧', '🎯'], labels: ['Answer', 'Idea', 'Fix', 'Resolve'], hint: 'A means of solving a problem' },
+      { word: 'TECHNOLOGY', difficulty: 'hard', clues: ['💻', '🔬', '⚙️', '🚀'], labels: ['Computer', 'Science', 'Machine', 'Innovation'], hint: 'The application of scientific knowledge' },
+      { word: 'TESTING', difficulty: 'hard', clues: ['🧪', '✅', '🔍', '📊'], labels: ['Experiment', 'Check', 'Examine', 'Evaluate'], hint: 'The process of evaluating something' },
+      { word: 'TRAINING', difficulty: 'hard', clues: ['📚', '🏋️', '👨‍🏫', '🎓'], labels: ['Learn', 'Exercise', 'Teach', 'Education'], hint: 'The action of teaching skills' },
+      { word: 'USABILITY', difficulty: 'hard', clues: ['👍', '😊', '💻', '✅'], labels: ['Easy', 'Friendly', 'Interface', 'Simple'], hint: 'The ease of use of a product' },
+      { word: 'VALIDATE', difficulty: 'hard', clues: ['✅', '🔍', '📋', '💯'], labels: ['Verify', 'Check', 'Confirm', 'Approve'], hint: 'To check or prove the validity of something' },
+      { word: 'VOCABULARY', difficulty: 'hard', clues: ['📚', '🗣️', '📝', '🧠'], labels: ['Words', 'Language', 'Dictionary', 'Knowledge'], hint: 'The body of words used in a language' },
+      { word: 'WIRELESS', difficulty: 'hard', clues: ['📡', '📱', '💻', '🌐'], labels: ['Signal', 'Mobile', 'WiFi', 'Network'], hint: 'Using radio or electromagnetic waves' },
+      { word: 'WORKFLOW', difficulty: 'hard', clues: ['📊', '⚙️', '➡️', '💼'], labels: ['Process', 'System', 'Steps', 'Business'], hint: 'The sequence of processes through work' },
+      { word: 'WORKSPACE', difficulty: 'hard', clues: ['💼', '🖥️', '🪑', '📁'], labels: ['Office', 'Desk', 'Chair', 'Area'], hint: 'An area where work is done' }
+    ];
+let gameState = {
+      selectedDifficulty: null,
+      currentPuzzle: 0,
+      currentAnswer: [],
+      score: 0,
+      timeLeft: 120,
+      puzzleStartTime: 120,
+      timerInterval: null,
+      usedLetterIndices: [],
+      letterHintsUsed: 0,
+      maxLetterHints: 2,
+      gameActive: false,
+      puzzles: [],
+      keyboardLetters: [],
+      completedPuzzles: 0,
+      trophiesEarned: {
+        trophy25: false,
+        trophy50: false,
+        trophy75: false,
+        trophy100: false
+      }
+    };
+
+    function shuffleArray(array) {
+      const shuffled = [...array];
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+      return shuffled;
+    }
+
+    function generateKeyboardLetters(word) {
+      const letters = word.split('');
+      const extraLettersCount = Math.min(6, Math.floor(word.length * 0.5));
+      const allLetters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+      const usedLetters = new Set(letters.map(l => l.toUpperCase()));
+      
+      const extraLetters = [];
+      while (extraLetters.length < extraLettersCount) {
+        const randomLetter = allLetters[Math.floor(Math.random() * allLetters.length)];
+        if (!usedLetters.has(randomLetter) && !extraLetters.includes(randomLetter)) {
+          extraLetters.push(randomLetter);
+        }
+      }
+      
+      const allKeyboardLetters = [...letters.map(l => l.toUpperCase()), ...extraLetters];
+      return shuffleArray(allKeyboardLetters);
+    }
+function startGame(difficulty) {
+      gameState.selectedDifficulty = difficulty;
+      gameState.puzzles = allPuzzles.filter(p => p.difficulty === difficulty);
+      
+      if (gameState.puzzles.length === 0) {
+        alert('No puzzles available for this difficulty yet!');
+        return;
+      }
+      
+      gameState.currentPuzzle = 0;
+      gameState.score = 0;
+      gameState.timeLeft = 120;
+      gameState.gameActive = true;
+      gameState.completedPuzzles = 0;
+      gameState.trophiesEarned = {
+        trophy25: false,
+        trophy50: false,
+        trophy75: false,
+        trophy100: false
+      };
+      
+      document.getElementById('startScreen').style.display = 'none';
+      document.getElementById('gameScreen').style.display = 'block';
+      
+      document.getElementById('totalLevels').textContent = gameState.puzzles.length;
+      document.getElementById('totalCount').textContent = gameState.puzzles.length;
+      updateProgressBar();
+      
+      loadPuzzle();
+      startTimer();
+    }
+
+    function backToStart() {
+      if (confirm('Are you sure you want to return to the main menu? Your progress will be lost.')) {
+        clearInterval(gameState.timerInterval);
+        gameState = {
+          selectedDifficulty: null,
+          currentPuzzle: 0,
+          currentAnswer: [],
+          score: 0,
+          timeLeft: 120,
+          puzzleStartTime: 120,
+          timerInterval: null,
+          usedLetterIndices: [],
+          letterHintsUsed: 0,
+          maxLetterHints: 2,
+          gameActive: false,
+          puzzles: [],
+          keyboardLetters: [],
+          completedPuzzles: 0,
+          trophiesEarned: {
+            trophy25: false,
+            trophy50: false,
+            trophy75: false,
+            trophy100: false
+          }
+        };
+        
+        document.getElementById('startScreen').style.display = 'flex';
+        document.getElementById('gameScreen').style.display = 'none';
+        document.getElementById('scoreValue').textContent = '0';
+      }
+    }
+
+    function updateProgressBar() {
+      const total = gameState.puzzles.length;
+      const completed = gameState.completedPuzzles;
+      const percentage = (completed / total) * 100;
+      
+      document.getElementById('completedCount').textContent = completed;
+      document.getElementById('progressBar').style.width = percentage + '%';
+      
+      checkTrophyMilestone(percentage);
+    }
+
+    function checkTrophyMilestone(percentage) {
+      if (percentage >= 25 && !gameState.trophiesEarned.trophy25) {
+        gameState.trophiesEarned.trophy25 = true;
+        earnTrophy('trophy25', '🥉 Bronze Trophy!', '25% Complete');
+      }
+      if (percentage >= 50 && !gameState.trophiesEarned.trophy50) {
+        gameState.trophiesEarned.trophy50 = true;
+        earnTrophy('trophy50', '🥈 Silver Trophy!', '50% Complete');
+      }
+      if (percentage >= 75 && !gameState.trophiesEarned.trophy75) {
+        gameState.trophiesEarned.trophy75 = true;
+        earnTrophy('trophy75', '🥇 Gold Trophy!', '75% Complete');
+      }
+      if (percentage >= 100 && !gameState.trophiesEarned.trophy100) {
+        gameState.trophiesEarned.trophy100 = true;
+        earnTrophy('trophy100', '🏆 Champion Trophy!', '100% Complete');
+      }
+    }
+
+    function earnTrophy(trophyId, title, subtitle) {
+      const icon = document.getElementById(trophyId);
+      const label = document.getElementById(trophyId + 'Label');
+      
+      icon.classList.add('earned');
+      label.classList.add('earned');
+      
+      showTrophyPopup(icon.textContent, title, subtitle);
+    }
+function showTrophyPopup(emoji, title, subtitle) {
+      const popup = document.createElement('div');
+      popup.className = 'trophy-popup';
+      popup.innerHTML = `
+        <span class="trophy-popup-icon">${emoji}</span>
+        <div>${title}</div>
+        <div style="font-size: 0.6em; margin-top: 10px;">${subtitle}</div>
+      `;
+      document.body.appendChild(popup);
+      
+      setTimeout(() => {
+        if (popup.parentNode) {
+          popup.parentNode.removeChild(popup);
+        }
+      }, 3000);
+    }
+
+    function calculateScore(puzzle) {
+      const timeRemaining = gameState.timeLeft;
+      
+      let baseScore = 0;
+      if (puzzle.difficulty === 'easy') baseScore = 100;
+      else if (puzzle.difficulty === 'medium') baseScore = 200;
+      else if (puzzle.difficulty === 'hard') baseScore = 300;
+      
+      const letterBonus = puzzle.word.length * 10;
+      const speedBonus = Math.max(0, Math.floor(timeRemaining * 2));
+      const hintPenalty = gameState.letterHintsUsed * 50;
+      
+      const totalScore = Math.max(baseScore + letterBonus + speedBonus - hintPenalty, 50);
+      return totalScore;
+    }
+
+    function showPointsPopup(points) {
+      const popup = document.createElement('div');
+      popup.className = 'points-popup';
+      popup.textContent = `+${points} points! 🎉`;
+      document.body.appendChild(popup);
+      
+      setTimeout(() => {
+        if (popup.parentNode) {
+          popup.parentNode.removeChild(popup);
+        }
+      }, 2000);
+    }
+
+    function startTimer() {
+      if (gameState.timerInterval) clearInterval(gameState.timerInterval);
+      
+      gameState.timerInterval = setInterval(() => {
+        if (!gameState.gameActive) return;
+        
+        gameState.timeLeft--;
+        updateTimerDisplay();
+        
+        if (gameState.timeLeft <= 10) {
+          document.getElementById('timer').classList.add('warning');
+        }
+        
+        if (gameState.timeLeft <= 0) {
+          clearInterval(gameState.timerInterval);
+          endGame();
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const minutes = Math.floor(gameState.timeLeft / 60);
+      const seconds = gameState.timeLeft % 60;
+      document.getElementById('timer').innerHTML = `⏰ Time: ${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    }
+
+    function endGame() {
+      gameState.gameActive = false;
+      document.getElementById('timer').innerHTML = '⏰ Time\'s Up!';
+      document.getElementById('keyboard').style.pointerEvents = 'none';
+      showGameOverMessage();
+    }
+
+    function showGameOverMessage() {
+      const message = document.getElementById('successMessage');
+      message.innerHTML = `🎮 Game Over!<br>Final Score: <strong>${gameState.score}</strong> points<br>Completed: ${gameState.currentPuzzle}/${gameState.puzzles.length} puzzles`;
+      message.style.display = 'block';
+      message.style.background = 'linear-gradient(145deg, #ff6b6b, #ff5555)';
+    }
+
+    function loadPuzzle() {
+      if (gameState.currentPuzzle >= gameState.puzzles.length) {
+        showWinMessage();
+        return;
+      }
+      
+      const puzzle = gameState.puzzles[gameState.currentPuzzle];
+      gameState.currentAnswer = new Array(puzzle.word.length).fill('');
+      gameState.usedLetterIndices = [];
+      gameState.letterHintsUsed = 0;
+      gameState.puzzleStartTime = gameState.timeLeft;
+      gameState.keyboardLetters = generateKeyboardLetters(puzzle.word);
+      updateHintCounter();
+      updateImageGrid(puzzle);
+      updateAnswerSlots(puzzle);
+      updateKeyboard();
+      updateUI();
+    }
+
+    function updateImageGrid(puzzle) {
+      const grid = document.getElementById('imageGrid');
+      const fragment = document.createDocumentFragment();
+      grid.innerHTML = '';
+      
+      for (let i = 0; i < 4; i++) {
+        const container = document.createElement('div');
+        container.className = 'image-container';
+        container.innerHTML = `
+          ${puzzle.clues[i]}
+          <div class="image-label">${puzzle.labels[i]}</div>
+        `;
+        fragment.appendChild(container);
+      }
+      grid.appendChild(fragment);
+    }
+
+    function updateAnswerSlots(puzzle) {
+      const answer = document.getElementById('answer');
+      const fragment = document.createDocumentFragment();
+      answer.innerHTML = '';
+      
+      for (let i = 0; i < puzzle.word.length; i++) {
+        const slot = document.createElement('div');
+        slot.className = 'answer-slot';
+        slot.onclick = () => removeFromSlot(i);
+        fragment.appendChild(slot);
+      }
+      answer.appendChild(fragment);
+    }
+
+    function updateKeyboard() {
+      const keyboard = document.getElementById('keyboard');
+      const fragment = document.createDocumentFragment();
+      
+      keyboard.innerHTML = '';
+      keyboard.style.pointerEvents = 'auto';
+      
+      gameState.keyboardLetters.forEach((letter, index) => {
+        const key = document.createElement('button');
+        key.className = 'key';
+        key.textContent = letter;
+        key.dataset.index = index;
+        key.onclick = () => addLetter(index);
+        fragment.appendChild(key);
+      });
+      
+      keyboard.appendChild(fragment);
+    }
+
+    function updateUI() {
+      const puzzle = gameState.puzzles[gameState.currentPuzzle];
+      document.getElementById('levelValue').textContent = gameState.currentPuzzle + 1;
+      document.getElementById('hint').textContent = 'Click 💡 Hint to reveal the definition!';
+      document.getElementById('successMessage').style.display = 'none';
+      document.getElementById('nextBtn').style.display = 'none';
+      document.getElementById('timer').classList.remove('warning');
+      
+      const badge = document.getElementById('difficultyBadge');
+      badge.textContent = puzzle.difficulty.toUpperCase();
+      badge.className = 'difficulty-badge difficulty-' + puzzle.difficulty;
+    }
+
+    function addLetter(keyIndex) {
+      if (!gameState.gameActive) return;
+      if (gameState.usedLetterIndices.includes(keyIndex)) return;
+      
+      const letter = gameState.keyboardLetters[keyIndex];
+      const emptyIndex = gameState.currentAnswer.indexOf('');
+      
+      if (emptyIndex !== -1) {
+        gameState.currentAnswer[emptyIndex] = letter;
+        gameState.usedLetterIndices.push(keyIndex);
+        
+        const slots = document.querySelectorAll('.answer-slot');
+        slots[emptyIndex].textContent = letter;
+        slots[emptyIndex].classList.add('filled');
+
+const keys = document.querySelectorAll('.key');
+        keys[keyIndex].classList.add('used');
+        
+        if (!gameState.currentAnswer.includes('')) {
+          checkAnswer();
+        }
+      }
+    }
+
+    function removeFromSlot(slotIndex) {
+      if (!gameState.gameActive) return;
+      
+      const letter = gameState.currentAnswer[slotIndex];
+      if (letter) {
+        const keyIndex = gameState.usedLetterIndices.find(idx => 
+          gameState.keyboardLetters[idx] === letter && 
+          gameState.currentAnswer.indexOf(letter) === slotIndex
+        );
+        
+        gameState.currentAnswer[slotIndex] = '';
+        const usedIndex = gameState.usedLetterIndices.indexOf(keyIndex);
+        if (usedIndex > -1) {
+          gameState.usedLetterIndices.splice(usedIndex, 1);
+        }
+        
+        const slots = document.querySelectorAll('.answer-slot');
+        slots[slotIndex].textContent = '';
+        slots[slotIndex].classList.remove('filled', 'hinted');
+        
+        const keys = document.querySelectorAll('.key');
+        if (keyIndex !== undefined) {
+          keys[keyIndex].classList.remove('used');
+        }
+      }
+    }
+
+    function checkAnswer() {
+      const puzzle = gameState.puzzles[gameState.currentPuzzle];
+      const userAnswer = gameState.currentAnswer.join('');
+      
+      if (userAnswer === puzzle.word) {
+        gameState.gameActive = false;
+        gameState.completedPuzzles++;
+        
+        const points = calculateScore(puzzle);
+        gameState.score += points;
+        
+        document.getElementById('scoreValue').textContent = gameState.score;
+        updateProgressBar();
+        showPointsPopup(points);
+        
+        const message = document.getElementById('successMessage');
+        message.innerHTML = `🎉 Correct! You earned ${points} points!<br>The word was: <strong>${puzzle.word}</strong>`;
+        message.style.display = 'block';
+        message.style.background = 'linear-gradient(145deg, #00ff88, #00cc66)';
+        
+        document.getElementById('nextBtn').style.display = 'inline-block';
+        document.getElementById('keyboard').style.pointerEvents = 'none';
+      } else {
+        const answerDiv = document.getElementById('answer');
+        answerDiv.style.animation = 'shake 0.5s';
+        setTimeout(() => {
+          answerDiv.style.animation = '';
+        }, 500);
+      }
+    }
+
+    function showHint() {
+      const puzzle = gameState.puzzles[gameState.currentPuzzle];
+      document.getElementById('hint').textContent = puzzle.hint;
+    }
+
+    function showLetterHint() {
+      if (gameState.letterHintsUsed >= gameState.maxLetterHints) {
+        alert('No more letter hints available for this puzzle!');
+        return;
+      }
+      
+      const puzzle = gameState.puzzles[gameState.currentPuzzle];
+      const emptyIndices = [];
+      
+      gameState.currentAnswer.forEach((letter, index) => {
+        if (letter === '' || letter !== puzzle.word[index]) {
+          emptyIndices.push(index);
+        }
+      });
+      
+      if (emptyIndices.length > 0) {
+        const randomIndex = emptyIndices[Math.floor(Math.random() * emptyIndices.length)];
+        const correctLetter = puzzle.word[randomIndex];
+        
+        if (gameState.currentAnswer[randomIndex]) {
+          removeFromSlot(randomIndex);
+        }
+        
+        const keyIndex = gameState.keyboardLetters.findIndex((letter, idx) => 
+          letter === correctLetter && !gameState.usedLetterIndices.includes(idx)
+        );
+        
+        if (keyIndex !== -1) {
+          gameState.currentAnswer[randomIndex] = correctLetter;
+          gameState.usedLetterIndices.push(keyIndex);
+          gameState.letterHintsUsed++;
+          
+          const slots = document.querySelectorAll('.answer-slot');
+          slots[randomIndex].textContent = correctLetter;
+          slots[randomIndex].classList.add('filled', 'hinted');
+          
+          const keys = document.querySelectorAll('.key');
+          keys[keyIndex].classList.add('used');
+          
+          updateHintCounter();
+          
+          if (!gameState.currentAnswer.includes('')) {
+            checkAnswer();
+          }
+        }
+      }
+    }
+
+    function updateHintCounter() {
+      const remaining = gameState.maxLetterHints - gameState.letterHintsUsed;
+      document.getElementById('hintCounter').textContent = `(${remaining} left)`;
+      
+      if (remaining === 0) {
+        document.getElementById('letterHintBtn').disabled = true;
+      } else {
+        document.getElementById('letterHintBtn').disabled = false;
+      }
+    }
+
+    function resetPuzzle() {
+      const puzzle = gameState.puzzles[gameState.currentPuzzle];
+      gameState.currentAnswer = new Array(puzzle.word.length).fill('');
+      gameState.usedLetterIndices = [];
+      gameState.gameActive = true;
+      
+      const slots = document.querySelectorAll('.answer-slot');
+      slots.forEach(slot => {
+        slot.textContent = '';
+        slot.classList.remove('filled', 'hinted');
+      });
+      
+      const keys = document.querySelectorAll('.key');
+      keys.forEach(key => {
+        key.classList.remove('used');
+      });
+      
+      document.getElementById('keyboard').style.pointerEvents = 'auto';
+      document.getElementById('successMessage').style.display = 'none';
+      document.getElementById('nextBtn').style.display = 'none';
+    }
+
+    function nextPuzzle() {
+      gameState.currentPuzzle++;
+      gameState.gameActive = true;
+      
+      if (gameState.currentPuzzle >= gameState.puzzles.length) {
+        showWinMessage();
+      } else {
+        loadPuzzle();
+      }
+    }
+
+    function showWinMessage() {
+      clearInterval(gameState.timerInterval);
+      gameState.gameActive = false;
+
+const message = document.getElementById('successMessage');
+      message.innerHTML = `🏆 Congratulations!<br>You completed all ${gameState.puzzles.length} ${gameState.selectedDifficulty.toUpperCase()} puzzles!<br>Final Score: <strong>${gameState.score}</strong> points`;
+      message.style.display = 'block';
+      message.style.background = 'linear-gradient(145deg, #ffd700, #ffaa00)';
+      message.style.color = '#000';
+      
+      document.getElementById('keyboard').style.display = 'none';
+      document.getElementById('nextBtn').style.display = 'none';
+    }
+  </script>
 </body>
 </html>
